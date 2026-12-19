@@ -342,6 +342,7 @@ public class IslandView extends View {
         int ringR;        // promień pierścienia (środek kreski)
         int eqL = -1, eqR = -1;
         int timeL = -1, timeR = -1;
+        int coverL = -1, coverR = -1;   // okładka obok pierścienia (gdy w środku jest aparat)
     }
 
     private Boolean topCut;
@@ -353,7 +354,7 @@ public class IslandView extends View {
     }
 
     private float tagH(int h) {
-        return Math.min(h * 0.62f, ds(22));
+        return Math.min(h * 0.78f, ds(28));
     }
 
     private float tagGap() {
@@ -361,19 +362,19 @@ public class IslandView extends View {
     }
 
     private void timePaint() {
-        tp.setTypeface(f600);
-        tp.setTextSize(ds(12.5f));
+        tp.setTypeface(f700);
+        tp.setTextSize(ds(15.5f));
     }
 
     private int timeTagW(String t) {
         timePaint();
         // szerokość z cyframi tabelarycznymi: liczymy jak dla zer, żeby etykieta nie skakała
         String z = t.replaceAll("[0-9]", "0");
-        return Math.round(tp.measureText(z) + 2 * ds(8));
+        return Math.round(tp.measureText(z) + 2 * ds(9));
     }
 
     private int eqTagW() {
-        return Math.round(4 * ds(3) + 3 * ds(2) + 2 * ds(7));
+        return Math.round(4 * ds(3.5f) + 3 * ds(2.5f) + 2 * ds(8));
     }
 
     private String remText() {
@@ -397,14 +398,35 @@ public class IslandView extends View {
         int tw = time ? timeTagW(rem) : 0;
         int ew = eq ? eqTagW() : 0;
         int core = Math.round(ringR + ringStroke() / 2 + tagGap());
-        int left = core + ew, right = core + tw;
-        int half = Math.max(left, right) + Math.round(d(2));
         CLayout L = new CLayout();
+        L.ringR = ringR;
+        if (!cam) {
+            // okładka jest w środku pierścienia: equalizer po lewej, czas po prawej
+            int half = Math.max(core + ew, core + tw) + Math.round(d(2));
+            L.width = 2 * half;
+            L.camX = half;
+            if (eq) { L.eqR = half - core; L.eqL = L.eqR - ew; }
+            if (time) { L.timeL = half + core; L.timeR = L.timeL + tw; }
+            return L;
+        }
+        // w środku pierścienia jest aparat: okładka idzie na bok, jak w BluePill
+        // z czasem:  [okładka][equalizer] (aparat) [czas]
+        // bez czasu: [okładka] (aparat) [equalizer]
+        int cw = Math.round(tagH(h));
+        int ig = Math.round(d(4));
+        boolean eqLeft = eq && time;
+        int lw = cw + (eqLeft ? ig + ew : 0);
+        int rw = time ? tw : (eq ? ew : 0);
+        if (time) rw = tw = Math.max(tw, lw);     // czas tak szeroki jak lewa strona – symetrycznie
+        int side = Math.max(lw, rw);
+        int half = core + side + Math.round(d(2));
         L.width = 2 * half;
         L.camX = half;
-        L.ringR = ringR;
-        if (eq) { L.eqR = half - core; L.eqL = L.eqR - ew; }
+        int x = half - core;
+        if (eqLeft) { L.eqR = x; L.eqL = x - ew; x = L.eqL - ig; }
+        L.coverR = x; L.coverL = x - cw;
         if (time) { L.timeL = half + core; L.timeR = L.timeL + tw; }
+        else if (eq) { L.eqL = half + core; L.eqR = L.eqL + ew; }
         return L;
     }
 
@@ -439,7 +461,15 @@ public class IslandView extends View {
             fp.setColor(pal.tagBg);
             rf.set(L.eqL, cy - th / 2, L.eqR, cy + th / 2);
             c.drawRoundRect(rf, tr, tr, fp);
-            drawEq(c, L.eqL + ds(7), cy, th - ds(8));
+            float eqw = 4 * ds(3.5f) + 3 * ds(2.5f);
+            drawEq(c, (L.eqL + L.eqR - eqw) / 2f, cy, th - ds(10));
+        }
+        if (L.coverL >= 0) {
+            float r = (L.coverR - L.coverL) / 2f;
+            float ccx = (L.coverL + L.coverR) / 2f;
+            fp.setColor(pal.tagBg);
+            c.drawCircle(ccx, cy, r, fp);
+            drawCoverCircle(c, ccx, cy, r - d(1.5f));
         }
         if (L.timeL >= 0) {
             fp.setColor(pal.tagBg);
@@ -478,7 +508,7 @@ public class IslandView extends View {
     private void drawEq(Canvas c, float left, float cy, float maxH) {
         int style = Cfg.i(getContext(), Cfg.EQ_STYLE);
         boolean playing = info.playing;
-        float bw = ds(3), gap = ds(2);
+        float bw = ds(3.5f), gap = ds(2.5f);
         fp.setColor(pal.eq);
         if (style == 1) {
             float w = 4 * bw + 3 * gap;
