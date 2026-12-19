@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>TakeTheRedPill</title>
+<style>
+  @font-face { font-family:Onest; font-weight:400; src:url(onest400.ttf); }
+  @font-face { font-family:Onest; font-weight:600; src:url(onest600.ttf); }
+  @font-face { font-family:Onest; font-weight:700; src:url(onest700.ttf); }
+  :root {
+    --bg:#F4F2EC; --tx:#1D1B26; --mu:#6B6878; --ln:#E2DED4; --key:#E6E2D8; --keyon:#1D1B26; --keyontx:#F4F2EC;
+    --ok:#2E7D4F; --warn:#B4231F; --warnbg:#F6DCD6; --yel:#8A5A00; --off:#CFCAC0; --card:#ECE9E2; --link:#1D1B26;
+  }
+  body.dark {
+    --bg:#111015; --tx:#F2F0EA; --mu:#9C98A8; --ln:#26242D; --key:#211F27; --keyon:#F2F0EA; --keyontx:#111015;
+    --ok:#6BD49A; --warn:#FF8A80; --warnbg:#3A1A1C; --yel:#F2C46B; --off:#3A3742; --card:#17161C; --link:#F2F0EA;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--tx); font:400 15px/21px Onest, sans-serif; }
+  body { padding-bottom:28px; }
+  a { color:var(--link); }
+  .top { display:flex; align-items:baseline; gap:10px; padding:22px 20px 0; }
+  .top h1 { font:700 30px/34px Onest; letter-spacing:-.8px; margin:0; color:var(--tx); text-align:left; }
+  .top .ver { color:var(--mu); font-size:13px; }
+  main { padding:0 20px; }
+  fieldset { border:0; margin:0; padding:0; }
+  fieldset { min-width:0; }
+  legend { display:block; width:100%; font:700 20px/24px Onest; letter-spacing:-.3px; color:var(--tx); padding:26px 0 10px; }
+  h1 { font:700 26px/30px Onest; letter-spacing:-.6px; margin:22px 0 8px; color:var(--tx); }
+  p { margin:6px 0; }
+  .dim { color:var(--mu); font-size:14px; line-height:20px; }
+  .hi { color:var(--tx); font-weight:600; }
+  .yel { color:var(--yel); }
+  .ok { color:var(--ok); font-weight:600; }
+  .bad { color:var(--warn); font-weight:600; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; font:600 14px Onest; color:var(--tx); background:var(--key);
+    border:0; border-radius:10px; min-height:40px; padding:0 14px; margin:6px 6px 0 0; cursor:pointer; }
+  .btn:active, .btn.on { background:var(--keyon); color:var(--keyontx); }
+  .btn.big { width:100%; min-height:48px; font-size:15px; margin-top:16px; background:var(--keyon); color:var(--keyontx); }
+  .btn:disabled { opacity:.45; }
+  .row { margin:12px 0 4px; }
+  .lbl { display:flex; justify-content:space-between; color:var(--tx); }
+  .lbl em { font-style:normal; font-weight:600; font-variant-numeric:tabular-nums; }
+  .ctl { display:flex; align-items:center; gap:8px; margin-top:6px; }
+  .ctl .pm { font:600 17px Onest; background:var(--key); color:var(--tx); border:0; border-radius:9px; width:36px; height:32px; padding:0; }
+  .ctl .pm:active { background:var(--keyon); color:var(--keyontx); }
+  .rw { flex:1; display:flex; touch-action:pan-y; padding:8px 0; }
+  .rw input[type=range] { pointer-events:none; }
+  input[type=range] { -webkit-appearance:none; appearance:none; flex:1; height:24px; background:transparent; margin:0; }
+  input[type=range]::-webkit-slider-runnable-track { height:5px; border-radius:3px; background:var(--off); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:20px; height:20px; border-radius:7px; background:var(--keyon);
+    margin-top:-7.5px; box-shadow:0 0 0 4px var(--bg); }
+  input[type=range]:disabled::-webkit-slider-thumb { background:var(--off); }
+  .chk { display:flex; justify-content:space-between; align-items:center; gap:14px; color:var(--tx); padding:12px 0; border-bottom:1px solid var(--ln); cursor:pointer; }
+  .chk::after { content:""; flex:none; width:46px; height:28px; border-radius:9px; background:var(--off);
+    background-image:radial-gradient(circle at 14px 14px, var(--bg) 0 9px, transparent 9.5px); transition:background-position .15s; }
+  .chk.on::after { background-color:var(--keyon); background-image:radial-gradient(circle at 32px 14px, var(--keyontx) 0 9px, transparent 9.5px); }
+  .chk.dis { opacity:.45; }
+  .radio { display:flex; align-items:center; gap:12px; color:var(--tx); padding:10px 0; border-bottom:1px solid var(--ln); cursor:pointer; }
+  .radio::before { content:""; flex:none; width:20px; height:20px; border-radius:7px; border:2px solid var(--off); }
+  .radio.on::before { border-color:var(--keyon); background:radial-gradient(circle, var(--keyon) 0 4.5px, transparent 5px); }
+  input[type=text] { font:500 15px Onest; background:var(--key); color:var(--tx); border:0; border-radius:10px; padding:10px 12px; width:100%; outline:none; }
+  #themeBox, #customBox, #coverThemeNote { display:none !important; }
+  .step { padding:14px 0; border-bottom:1px solid var(--ln); }
+  .step .t { color:var(--tx); font:600 16px/22px Onest; display:flex; align-items:center; gap:10px; }
+  .step .t::before { content:""; flex:none; width:20px; height:20px; border-radius:50%; border:2px solid var(--off); }
+  .step.done .t::before { border:0; background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat; }
+  .step .d { margin:6px 0 0 30px; color:var(--mu); font-size:14px; line-height:20px; }
+  .step .path { display:block; margin:8px 0 2px 30px; color:var(--tx); font-size:14px; line-height:20px; }
+  .step .path .ar { color:var(--mu); }
+  .step .btn { margin-left:0; }
+  .step > div, .step > p { margin-left:30px; }
+  .step details { margin:8px 0 0 30px; font-size:14px; line-height:20px; }
+  .step summary { color:var(--tx); font-weight:600; cursor:pointer; list-style:none; }
+  .step summary::-webkit-details-marker { display:none; }
+  .step details[open] summary { margin-bottom:4px; }
+  .step details p { margin:4px 0; color:var(--mu); }
+  .warn { background:var(--warnbg); color:var(--warn); font-weight:600; border-radius:12px; padding:12px 14px; margin:14px 0 0; }
+  .warn u { color:var(--tx); }
+  .prog { margin:8px 0; color:var(--mu); font-size:14px; }
+  .pbar { display:inline-block; vertical-align:middle; width:120px; height:6px; border-radius:3px; background:var(--off); position:relative; overflow:hidden; margin-right:8px; }
+  .pbar i { position:absolute; left:0; top:0; bottom:0; background:currentColor; border-radius:3px; }
+  .prog .pbar { width:100%; display:block; margin:0 0 6px; color:var(--keyon); }
+  .app { display:flex; align-items:center; gap:12px; padding:11px 0; color:var(--tx); cursor:pointer; border-bottom:1px solid var(--ln); font-weight:500; flex-wrap:wrap; }
+  .app::before { content:""; flex:none; width:20px; height:20px; border-radius:7px; border:2px solid var(--off); }
+  .app.on::before { border:0; background:var(--keyon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat; }
+  .app small { order:3; display:block; width:100%; font-size:13px; color:var(--mu); margin-left:32px; font-weight:400; }
+  .app small b { font-weight:600; color:var(--ok); }
+  .app small i { color:var(--yel); font-style:normal; }
+  .app .gear { order:2; margin-left:auto; font:600 16px Onest; background:var(--key); color:var(--tx); border:0; border-radius:9px; width:36px; height:32px; }
+  .app .gear:active { background:var(--keyon); color:var(--keyontx); }
+  .banner { position:relative; margin:16px 0 6px; max-width:400px; }
+  .banner img { display:block; width:100%; height:auto; border-radius:10px; image-rendering:pixelated; }
+  .banner a { position:absolute; top:0; bottom:0; width:50%; transition:background .15s; border-radius:10px; }
+  .banner a.fb { left:0; } .banner a.gh { right:0; }
+  .banner a:hover, .banner a:active { background:rgba(255,255,255,.14); }
+  .hidden { display:none !important; }
+  .modal { position:fixed; inset:0; background:rgba(10,9,14,.55); z-index:20; display:flex; align-items:flex-end; justify-content:center; padding:0; }
+  .win { background:var(--bg); color:var(--tx); width:100%; max-height:88vh; display:flex; flex-direction:column; border-radius:22px 22px 0 0; box-shadow:0 -10px 30px rgba(0,0,0,.25); }
+  .win .wt { font:700 19px/24px Onest; letter-spacing:-.3px; padding:20px 20px 6px; }
+  .win .wb { padding:4px 20px 8px; overflow-y:auto; flex:1; }
+  .win .wf { padding:10px 20px 20px; display:flex; justify-content:flex-end; gap:8px; }
+  .win .wf .btn { margin:0; }
+  .win .wf .btn:last-child { background:var(--keyon); color:var(--keyontx); }
+  .win input[type=text] { margin-bottom:6px; }
+  .win .grp { color:var(--mu); font-weight:600; font-size:13px; margin:14px 0 2px; }
+  .cyc { font:600 14px Onest; color:var(--tx); background:var(--key); border:0; border-radius:10px; min-height:40px; padding:0 14px; cursor:pointer; max-width:100%; }
+  #gestCol .row, #gestExp .row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0; padding:10px 0; border-bottom:1px solid var(--ln); }
+  #gestCol .row .ctl, #gestExp .row .ctl { margin:0; }
+  .demo-bar { display:flex; flex-wrap:wrap; align-items:center; }
+  ul { margin:4px 0; padding-left:20px; }
+  li { margin:4px 0; }
+  .pk { display:none; font-size:13px; margin:0 0 6px; clear:both; }
+  body.prof .pk { display:block; }
+  .pk .own { color:var(--yel); font-weight:600; }
+  .pk .inh { color:var(--mu); }
+  .pk .lnk { font:600 13px Onest; background:var(--key); color:var(--tx); border:0; border-radius:7px; padding:3px 8px; margin-left:8px; cursor:pointer; }
+  body.prof [data-glob] { display:none !important; }
+  #profHead { display:none; }
+  body.prof #profHead { display:block; }
+  #sizeRows .row, #btnRows .row, #behRows1 .row, #behRows2 .row { padding-bottom:4px; border-bottom:1px solid var(--ln); }
+  html, body { overflow-x:hidden; }
+  body.dark .app.on::before { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23111015' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+</style>
+</head>
+<body>
+<header class="top"><h1>TakeTheRedPill</h1><span class="ver">v<span id="ver"></span></span></header>
+
+<!-- ======================= KREATOR ======================= -->
+<main id="wizard" class="hidden">
+  <h1 data-t="h1">Pierwsze uruchomienie</h1>
+  <p data-t="wintro">Przejdź kroki po kolei. Przycisk przy każdym kroku otwiera odpowiednie ustawienia telefonu, a po powrocie aplikacja sama sprawdzi, czy się udało. Niektórych ustawień nie da się sprawdzić – te potwierdź przyciskiem <span class="hi">[&nbsp;Zrobione&nbsp;]</span>.</p>
+  <div class="prog" id="wprog"></div>
+  <div id="steps"></div>
+  <p id="wreq" class="warn hidden" data-t="wreq">Bez kroku 1 i jednego z kroków 2 lub 3 wyspa nie zadziała.</p>
+  <button class="btn big" id="wnext" data-t="wnext">Dalej → przejdź do aplikacji</button>
+</main>
+
+<!-- ======================= USTAWIENIA ======================= -->
+<main id="settings" class="hidden">
+  <div id="permwarn" data-glob class="warn hidden" data-t="permwarn">Brakuje uprawnień. Wyspa nie zadziała. <u id="permfix">Otwórz kreator</u></div>
+  <div id="appswarn" data-glob class="warn hidden" data-t="appswarn">Nie wybrano żadnej aplikacji. Wyspa się nie pokaże. <u id="appsfix">Wybierz aplikacje</u></div>
+
+  <fieldset id="profHead">
+    <legend id="profTitle">PROFIL</legend>
+    <span class="chk" id="profOn" data-t="profOn">Używaj własnych ustawień dla tej aplikacji</span>
+    <p class="dim" data-t="prof_p">Tu ustawiasz tylko to, co ma być inne dla tej aplikacji. Wszystko, czego nie zmienisz, działa tak jak w ustawieniach głównych. Rozmiar, położenie i lista aplikacji są wspólne dla wszystkich.</p>
+    <button class="btn" id="profBack" data-t="profBack">← Ustawienia główne</button>
+    <button class="btn" id="profClear" data-t="profClear">Wyczyść profil</button>
+  </fieldset>
+
+  <fieldset data-glob>
+    <legend data-t="lg_status">Status</legend>
+    <p data-t="st_svc">Wykrywanie odtwarzacza: <span id="svc"></span></p>
+    <p data-t="st_acc">Położenie wyspy: <span id="acc"></span></p>
+    <p data-t="st_perm">Uprawnienia: <span id="permcount"></span></p>
+    <button class="btn" id="openwiz" data-t="openwiz">Kreator uprawnień</button>
+  </fieldset>
+
+  <fieldset data-glob>
+    <legend data-t="lg_apps">Aplikacje</legend>
+    <p data-t="apps_p">Wyspa pokazuje się tylko przy zaznaczonych odtwarzaczach. Stuknij aplikację, żeby ją włączyć lub wyłączyć. Przycisk ⚙ – osobne ustawienia dla tej aplikacji (np. inne kolory albo gesty).</p>
+    <div id="apps"></div>
+    <button class="btn" id="appsAdd" data-t="appsAdd">Dodaj aplikacje…</button>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="lg_demo">Podgląd</legend>
+    <p data-t="demo_p">Pokazuje przykładową wyspę, żeby od razu było widać zmiany w ustawieniach. Działa jak prawdziwa – możesz ją stukać i przytrzymywać.</p>
+    <div class="demo-bar">
+      <button class="btn" id="demoBtn">Pokaż na ekranie</button>
+      <button class="btn" id="demoCol" data-t="demoCol">Zwinięta</button>
+      <button class="btn" id="demoExp" data-t="demoExp">Rozwinięta</button>
+    </div>
+    <p id="demoErr" class="bad hidden" data-t="demoErr">Najpierw włącz ułatwienia dostępu albo wyświetlanie nad innymi aplikacjami (kreator, kroki 2 i 3).</p>
+  </fieldset>
+
+  <fieldset data-glob>
+    <legend data-t="lg_size">Rozmiar i położenie</legend>
+    <span class="radio" data-es="0" data-t="es0">Rozwinięta kompaktowa</span>
+    <span class="radio" data-es="1" data-t="es1">Rozwinięta duża (duża okładka i czas)</span>
+    <div id="sizeRows"></div>
+    <button class="btn" id="fitcam" data-t="fitcam">Dopasuj do aparatu</button>
+    <p id="fitmsg" class="dim"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="lg_color">Kolory</legend>
+    <div class="pk" data-pk="colorMode,theme,color"></div>
+    <span class="radio" data-cm="auto" data-t="cm_auto">Automatycznie (jak telefon)</span>
+    <span class="radio" data-cm="light" data-t="cm_light">Jasny</span>
+    <span class="radio" data-cm="dark" data-t="cm_dark">Ciemny</span>
+    <span class="radio" data-cm="cover" data-t="cm_cover">Według okładki</span>
+    <div id="themeBox">
+      <div class="themes" id="themes"></div>
+    </div>
+    <p id="coverThemeNote" class="dim hidden" data-t="coverThemeNote">Program sam wybiera motyw pasujący do kolorów okładki (np. czerwona → błąd Turbo Vision, zielona → monitor zielony, niebieska → Win 9x). Gdy nie ma okładki, działa motyw zaznaczony niżej.</p>
+    <div id="customBox">
+      <p class="row">HEX: <input type="text" id="hex" maxlength="7" spellcheck="false" autocomplete="off"><span id="preview"></span></p>
+      <p class="dim" data-t="palette">Kolor z palety DOS – napisy same dopasują się do jasności tła:</p>
+      <div class="swatches" id="sw"></div>
+      <canvas id="wheel" width="220" height="220"></canvas>
+      <div class="row"><div class="lbl" data-t="bright">Jasność <em id="vval"></em></div>
+        <div class="ctl"><div class="rw"><input type="range" id="vslider" min="0" max="100"></div></div></div>
+    </div>
+    <p id="coverNote" class="dim hidden" data-t="coverNote">Wyspa w kolorach okładki. Napisy są zawsze czytelne. Ustawienia mają wtedy wygląd jak telefon.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Equalizer</legend>
+    <div class="pk" data-pk="showEq,eqStyle"></div>
+    <span class="chk" data-b="showEq" data-t="showEq">Equalizer obok pierścienia</span>
+    <div id="eqBox">
+      <span class="radio" data-eq="0" data-t="eq0">Słupki</span>
+      <span class="radio" data-eq="1" data-t="eq1">Fala</span>
+      <span class="radio" data-eq="2" data-t="eq2">Kropki</span>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="lg_btn">Przyciski</legend>
+    <p class="dim" data-t="btn_p">Przyciski na rozwiniętej wyspie:</p>
+    <div class="pk" data-pk="btnMode"></div>
+    <span class="radio" data-bm="0" data-t="bm0">Wszystkie: poprzedni, −10, pauza, +30, następny</span>
+    <span class="radio" data-bm="1" data-t="bm1">Przewijanie: −10, pauza, +30</span>
+    <span class="radio" data-bm="2" data-t="bm2">Utwory: poprzedni, pauza, następny</span>
+    <div id="btnRows"></div>
+    <p class="dim" data-t="btn_note">„Poprzedni” w większości odtwarzaczy najpierw wraca na początek utworu, a dopiero drugie naciśnięcie przechodzi do poprzedniego. W AntennaPod „następny” włącza kolejny odcinek z kolejki.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="lg_gest">Gesty</legend>
+    <p class="dim" data-t="gest_note">Przyciski na rozwiniętej wyspie działają zawsze tak samo. Stuknięcie poza wyspą ją zwija. Jeśli przypiszesz coś do podwójnego stuknięcia, pojedyncze zadziała z lekkim opóźnieniem (ok. 0,3 s) – telefon musi chwilę poczekać, żeby odróżnić je od podwójnego.</p>
+    <p class="row yel" data-t="g_col">Zwinięta wyspa:</p>
+    <div id="gestCol"></div>
+    <p class="row yel" data-t="g_exp">Rozwinięta wyspa (poza przyciskami):</p>
+    <div id="gestExp"></div>
+    <span class="chk" data-b="hidePausedOnly" data-t="hidePausedOnly">„Schowaj wyspę” działa tylko w czasie pauzy</span>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="lg_beh">Zachowanie</legend>
+    <div id="behRows1"></div>
+    <span class="chk" data-b="haptic" data-t="haptic">Wibracja przy przyciskach i gestach</span>
+    <span class="chk" data-glob data-b="hideLand" data-t="hideLand">Chowaj wyspę, gdy telefon jest w poziomie</span>
+    <span class="chk" data-b="colTime" data-t="colTime">Pozostały czas obok pierścienia</span>
+    <span class="chk" data-b="seekBar" data-t="seekBar">Przewijanie paskiem postępu (stuknij lub przeciągnij)</span>
+    <span class="chk" data-b="neverHide" data-t="neverHide">Podczas odtwarzania zwinięta wyspa jest cały czas widoczna</span>
+    <div id="behRows2"></div>
+    <p class="dim" data-t="beh_note">Schowana wyspa wraca, gdy zacznie się nowy utwór lub odcinek albo gdy wstrzymasz lub wznowisz odtwarzanie. Po zatrzymaniu (stop) albo zamknięciu odtwarzacza wyspa znika.</p>
+  </fieldset>
+
+  <fieldset data-glob>
+    <legend data-t="lg_bk">Kopia ustawień</legend>
+    <p data-t="bk_p">Zapisz wszystkie ustawienia (także osobne ustawienia aplikacji) do pliku, np. przed zmianą telefonu, i wczytaj je później. Uprawnień nie da się zapisać – po wczytaniu na nowym telefonie przejdź kreator jeszcze raz.</p>
+    <button class="btn" id="bkExp" data-t="bkExp">Eksportuj do pliku</button>
+    <button class="btn" id="bkImp" data-t="bkImp">Importuj z pliku</button>
+    <p id="bkMsg" class="dim"></p>
+  </fieldset>
+
+  <fieldset data-glob>
+    <legend data-t="lg_about">O programie</legend>
+    <p data-t="about1">TakeTheRedPill v<span class="v2"></span> – nowoczesna wyspa odtwarzacza. Siostra TakeTheBluePill w stylu DOS-a.</p>
+    <p class="dim" data-t="font">Czcionka: Onest, © The Onest Project Authors, licencja SIL Open Font License 1.1.</p>
+    <p data-t="site">Strona: <a href="https://itguy.com.pl" >itguy.com.pl</a></p>
+    <p data-t="priv"><a href="https://github.com/nyorbee/TakeTheRedPill/blob/main/PRIVACY.md" >Polityka prywatności</a> – aplikacja nie zbiera i nie wysyła żadnych danych.</p>
+    <div class="banner">
+      <img src="created.png" alt="Created by IT Guy">
+      <a class="fb" href="https://www.facebook.com/ajtiguy" aria-label="Facebook"></a>
+      <a class="gh" href="https://github.com/nyorbee" aria-label="GitHub"></a>
+    </div>
+  </fieldset>
+</main>
+
+
+<div class="modal hidden" id="accModal">
+  <div class="win">
+    <div class="wt" data-t="acc_t">Ułatwienia dostępu</div>
+    <div class="wb">
+      <p data-t="acc_p1">TakeTheRedPill używa usługi ułatwień dostępu tylko po to, żeby wyświetlić wyspę na samej górze ekranu, przy aparacie. Zwykła aplikacja nie może tam niczego pokazać.</p>
+      <p data-t="acc_p2">Usługa <b>nie</b> czyta zawartości ekranu, nie widzi, co wpisujesz, i niczego nie klika za ciebie. Aplikacja nie ma dostępu do internetu, więc żadne dane nie opuszczają telefonu.</p>
+      <p data-t="acc_p3">Możesz odmówić – wtedy wyspa będzie niżej (potrzebne jest wtedy wyświetlanie nad innymi aplikacjami). Usługę możesz w każdej chwili wyłączyć w ustawieniach ułatwień dostępu.</p>
+    </div>
+    <div class="wf"><button class="btn" id="accNo" data-t="acc_no">Nie teraz</button> <button class="btn" id="accYes" data-t="acc_yes">Zgadzam się</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="impModal">
+  <div class="win">
+    <div class="wt" data-t="imp_t">Import ustawień</div>
+    <div class="wb" id="impBody"></div>
+    <div class="wf"><button class="btn" id="impNo" data-t="imp_no">Anuluj</button> <button class="btn" id="impYes" data-t="imp_yes">Zastąp</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="gestModal">
+  <div class="win">
+    <div class="wt" id="gestT"></div>
+    <div class="wb"><div id="gestList"></div></div>
+    <div class="wf"><button class="btn" id="gestNo" data-t="imp_no">Anuluj</button></div>
+  </div>
+</div>
+<div class="modal hidden" id="appsModal">
+  <div class="win">
+    <div class="wt" data-t="pick_t">Wybierz aplikacje</div>
+    <div class="wb"><input type="text" id="appsQ" placeholder="Szukaj…" autocomplete="off" spellcheck="false"><div id="appsList"></div></div>
+    <div class="wf"><button class="btn" id="appsDone" data-t="pick_done">Gotowe</button></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const A = window.A;
+let cfg = {};
+
+// ---------- język ----------
+const LANG = (A.lang && A.lang()) || 'pl';
+const PL = LANG === 'pl';
+const L = (pl, en) => PL ? pl : en;
+const EN = {
+ "cm_theme": "DOS-era theme",
+ "cm_coverTheme": "Theme matched to cover art",
+ "coverThemeNote": "The app picks the theme that matches the cover colours (e.g. red → Turbo Vision error, green → green monitor, blue → Win 9x). With no cover art, the theme selected below is used.",
+ "palette": "Colour from the DOS palette – text adapts to the background brightness by itself:",
+ "gest_note": "The buttons on the expanded island always work the same. Tapping outside the island collapses it. If you assign something to a double tap, a single tap reacts with a slight delay (about 0.3 s) – the phone has to wait a moment to tell it apart from a double tap.",
+ "g_col": "Collapsed island:",
+ "g_exp": "Expanded island (outside the buttons):",
+ "h1": "First run setup",
+ "wreq": "Without step 1 and one of steps 2 or 3 the island won't work.",
+ "wnext": "Next → go to the app",
+ "permwarn": "Missing permissions. The island won't work. <u id=\"permfix\">Open setup</u>",
+ "lg_status": "Status",
+ "st_svc": "Player detection: <span id=\"svc\"></span>",
+ "st_acc": "Island position: <span id=\"acc\"></span>",
+ "st_perm": "Permissions: <span id=\"permcount\"></span>",
+ "openwiz": "Permission setup",
+ "lg_demo": "Preview",
+ "demo_p": "Shows a sample island, so you can see your changes right away. It works like the real one – you can tap and hold it.",
+ "demoCol": "Collapsed",
+ "demoExp": "Expanded",
+ "demoErr": "First turn on accessibility or display over other apps (setup, steps 2 and 3).",
+ "lg_color": "Colours",
+ "es0": "Compact expanded island",
+ "es1": "Large expanded island (big cover and time)",
+ "cm_auto": "Automatic (like the phone)",
+ "cm_light": "Light",
+ "cm_dark": "Dark",
+ "cm_cover": "From the cover art",
+ "themes": "DOS themes (text colors matched to the background):",
+ "bright": "Brightness <em id=\"vval\"></em>",
+ "coverNote": "The island in the colours of the cover. Text always stays readable. Settings then follow the phone.",
+ "showEq": "Equalizer next to the ring",
+ "eq0": "Bars",
+ "eq1": "Wave",
+ "eq2": "Dots",
+ "eq3": "Mirrored from the middle (wave)",
+ "eq4": "Bars with falling peaks",
+ "eq5": "Oscilloscope",
+ "eq6": "DOS characters ░▒▓█",
+ "lg_size": "Size and position",
+ "lg_btn": "Buttons",
+ "btn_p": "Buttons on the expanded island:",
+ "bm0": "All: previous, −10, pause, +30, next",
+ "bm1": "Seek: −10, pause, +30",
+ "bm2": "Tracks: previous, pause, next",
+ "btn_note": "In most players \"previous\" first jumps to the start of the track, and only a second press goes to the previous one. In AntennaPod \"next\" plays the next episode in the queue.",
+ "profOn": "Use own settings for this app",
+ "prof_p": "Here you set only what should be different for this app. Anything you don't change works as in the main settings. Size, position and the app list are shared by all apps.",
+ "profBack": "← Main settings",
+ "profClear": "Clear profile",
+ "lg_bk": "Settings backup",
+ "bk_p": "Save all settings (including separate app settings) to a file, e.g. before changing phones, and load them later. Permissions can't be saved – after loading on a new phone, go through the setup again.",
+ "bkExp": "Export to file",
+ "bkImp": "Import from file",
+ "imp_t": "Import settings",
+ "acc_t": "Accessibility",
+ "acc_p1": "TakeTheRedPill uses the accessibility service only to show the island at the very top of the screen, by the camera. A normal app can't show anything there.",
+ "acc_p2": "The service does <b>not</b> read screen content, doesn't see what you type and doesn't tap anything for you. The app has no internet access, so no data ever leaves the phone.",
+ "acc_p3": "You can decline – then the island will be lower (display over other apps is needed then). You can turn the service off at any time in accessibility settings.",
+ "acc_no": "Not now",
+ "acc_yes": "I agree",
+ "imp_no": "Cancel",
+ "imp_yes": "Replace",
+ "fitcam": "Fit to camera",
+ "lg_beh": "Behaviour",
+ "haptic": "Vibrate on buttons and gestures",
+ "hidePausedOnly": "\"Hide island\" works only while paused",
+ "hideLand": "Hide the island in landscape",
+ "colTime": "Remaining time next to the ring",
+ "seekBar": "Seek with the progress bar (tap or drag)",
+ "neverHide": "While playing, the collapsed island stays visible all the time",
+ "beh_note": "A hidden island comes back when a new track or episode starts, or when you pause or resume. When you stop or close the player, the island disappears.",
+ "appswarn": "No app selected. The island won't show. <u id=\"appsfix\">Choose apps</u>",
+ "lg_apps": "Apps",
+ "apps_p": "The island shows only for the checked players. Tap an app to turn it on or off. The ⚙ button – separate settings for that app (e.g. different colours or gestures).",
+ "appsAdd": "Add apps…",
+ "pick_t": "Choose apps",
+ "pick_done": "Done",
+ "lg_gest": "Gestures",
+ "g1": "<span class=\"hi\">Tap the collapsed island</span> – expands.",
+ "g2": "<span class=\"hi\">Tap the expanded island</span> (title or anywhere but a button) or outside it – collapses.",
+ "g3": "<span class=\"hi\">Hold</span> (collapsed or expanded) – opens the player.",
+ "swipe_p": "Swipe on the collapsed island:",
+ "swl": "← left",
+ "swr": "→ right",
+ "lg_about": "About",
+ "about1": "TakeTheRedPill v<span class=\"v2\"></span> – a modern player island. Sister of the DOS-style TakeTheBluePill.",
+ "font": "Font: Onest, © The Onest Project Authors, SIL Open Font License 1.1.",
+ "site": "Website: <a href=\"https://itguy.com.pl\" style=\"color:var(--cyan)\">itguy.com.pl</a>",
+ "priv": "<a href=\"https://github.com/nyorbee/TakeTheRedPill/blob/main/PRIVACY.md\" style=\"color:var(--cyan)\">Privacy policy</a> – the app doesn't collect or send any data.",
+ "wintro": "Go through the steps in order. The button in each step opens the right phone settings, and when you come back the app checks by itself whether it worked. Some settings can't be checked – confirm those with <span class=\"hi\">[&nbsp;Done&nbsp;]</span>."
+};
+function applyLang() {
+  if (PL) return;
+  document.documentElement.lang = 'en';
+  document.querySelectorAll('[data-t]').forEach(el => { if (EN[el.dataset.t] != null) el.innerHTML = EN[el.dataset.t]; });
+}
+applyLang();
+if (!PL) document.getElementById('appsQ').placeholder = 'Search…';
+
+// ---------- kroki kreatora (zależne od producenta telefonu) ----------
+// rodzina systemu: od niej zależą nazwy ustawień
+function family(vendor, brand) {
+  const b = (brand || '').toLowerCase();
+  if (vendor === 'xiaomi' || /xiaomi|redmi|poco/.test(b)) return 'xiaomi';
+  if (vendor === 'samsung' || /samsung/.test(b)) return 'samsung';
+  if (/moto/.test(b)) return 'motorola';
+  if (/oneplus|oppo|realme/.test(b)) return 'oppo';
+  if (/vivo|iqoo/.test(b)) return 'vivo';
+  if (/huawei|honor/.test(b)) return 'huawei';
+  return 'stock';   // Pixel, Nothing, Sony, Asus, Fairphone… – prawie czysty Android
+}
+const A_ = '<span class="ar">→</span>';
+const P = parts => '<span class="path">▶ ' + parts.join(' ' + A_ + ' ') + '</span>';
+const H = t => '<span class="hi">' + t + '</span>';
+const RESTRICTED = L(
+  '<p>Przełącznik jest szary albo pojawia się „ustawienie ograniczone”? Stuknij ten szary przełącznik, potem otwórz ' + H('Informacje o aplikacji') + ' i znajdź ' + H('Zezwól na ustawienia z ograniczeniami') + ' (w menu ' + H('⋮') + ' w prawym górnym rogu albo na dole strony). Potem wróć do tego kroku.</p><button class="btn" data-open="restricted">Informacje o aplikacji</button>',
+  '<p>Switch greyed out or a “restricted setting” message? Tap that greyed-out switch, then open ' + H('App info') + ' and find ' + H('Allow restricted settings') + ' (in the ' + H('⋮') + ' menu at the top right or at the bottom of the page). Then come back to this step.</p><button class="btn" data-open="restricted">App info</button>');
+const NAMES = L('<p class="dim">Nazwy opcji mogą się trochę różnić w zależności od wersji systemu.</p>', '<p class="dim">Option names can differ a little between system versions.</p>');
+
+function batteryPath(f) {
+  switch (f) {
+    case 'xiaomi': return [L('Otwórz', 'Open'), H(L('Oszczędzanie baterii', 'Battery saver')), H(L('Bez ograniczeń', 'No restrictions'))];
+    case 'samsung': return [L('Otwórz', 'Open'), H(L('Bateria', 'Battery')), H(L('Bez ograniczeń', 'Unrestricted'))];
+    case 'motorola': return [L('Ustawienia', 'Settings'), L('Bateria', 'Battery'), H(L('Zarządzaj aplikacjami w tle', 'Manage background apps')), 'TakeTheRedPill', H(L('Zawsze zezwalaj', 'Always allow'))];
+    case 'oppo': return [L('Otwórz', 'Open'), H(L('Wykorzystanie baterii', 'Battery usage')), L('włącz ', 'turn on ') + H(L('Zezwalaj na działanie w tle', 'Allow background activity'))];
+    case 'vivo': return [L('Otwórz', 'Open'), H(L('Bateria', 'Battery')), L('zezwól na ', 'allow ') + H(L('wysokie zużycie energii w tle', 'high background power consumption'))];
+    case 'huawei': return [L('Otwórz', 'Open'), H(L('Uruchamianie aplikacji', 'App launch')), L('wyłącz ', 'turn off ') + H(L('Zarządzaj automatycznie', 'Manage automatically')), L('włącz wszystkie 3 przełączniki', 'turn on all 3 switches')];
+    default: return [L('Otwórz', 'Open'), H(L('Wykorzystanie baterii przez aplikację', 'App battery usage')), L('stuknij w nazwę (nie tylko w przełącznik)', 'tap the name (not just the switch)'), H(L('Bez ograniczeń', 'Unrestricted'))];
+  }
+}
+
+function stepsFor(vendor, brand) {
+  const f = family(vendor, brand);
+  const stock = f === 'stock';
+  return {
+    notif: { t:L('Dostęp do powiadomień','Notification access'),
+      why:L('Dzięki temu wyspa wie, co jest odtwarzane. Nie czyta treści powiadomień.', 'This is how the island knows what\'s playing. It doesn\'t read notification content.'),
+      path:P([L('Otwórz', 'Open'), L('włącz ', 'turn on ') + H('TakeTheRedPill'), H(L('Zezwól', 'Allow'))]),
+      more:L('<p>Otworzyła się lista aplikacji? Znajdź na niej TakeTheRedPill (czasem trzeba przewinąć).</p>', '<p>A list of apps opened? Find TakeTheRedPill in it (you may need to scroll).</p>') + RESTRICTED },
+    access: { t:L('Ułatwienia dostępu','Accessibility'),
+      why:L('Zalecane: wyspa będzie na samej górze ekranu, przy aparacie. Usługa nie czyta ekranu. Bez tego kroku potrzebny jest krok 3.', 'Recommended: the island will be at the very top of the screen, by the camera. The service doesn\'t read the screen. Without this step, step 3 is needed.'),
+      path:P([L('Otwórz', 'Open'), H('TakeTheRedPill'), L('włącz ', 'turn on ') + H(L('Użyj TakeTheRedPill', 'Use TakeTheRedPill')), H(L('Zezwól', 'Allow'))]) + '<p class="dim">' + L('Nie włączaj „Skrót do TakeTheRedPill” – to tylko dodaje na ekranie zbędny przycisk ułatwień dostępu.', 'Don\'t turn on “TakeTheRedPill shortcut” – it only adds an unneeded accessibility button to the screen.') + '</p>',
+      more:L('<p>Otworzyła się ogólna lista ułatwień dostępu? Przewiń w dół do sekcji ' + H(f === 'samsung' ? 'Zainstalowane aplikacje' : 'Pobrane aplikacje') + ' (czasem ' + H('Zainstalowane usługi') + '), znajdź tam TakeTheRedPill, stuknij i włącz.</p>' + '<p>Pojawił się pływający przycisk ułatwień dostępu albo nowa ikona na dolnym pasku? To skrót, który przypadkiem się włączył. Wyłącz go: ' + P(['Ułatwienia dostępu', 'TakeTheRedPill', L('wyłącz ', '') + H('Skrót do TakeTheRedPill')]) + '</p>',
+          '<p>The general accessibility list opened? Scroll down to ' + H(f === 'samsung' ? 'Installed apps' : 'Downloaded apps') + ' (sometimes ' + H('Installed services') + '), find TakeTheRedPill there, tap it and turn it on.</p>' + '<p>A floating accessibility button or a new icon on the bottom bar appeared? That\'s the shortcut, turned on by accident. Turn it off: ' + P(['Accessibility', 'TakeTheRedPill', 'turn off ' + H('TakeTheRedPill shortcut')]) + '</p>') + RESTRICTED },
+    overlay: { t:L('Wyświetlanie nad innymi aplikacjami','Display over other apps'),
+      why:L('Wymagane, jeśli pominiesz krok 2. Pozwala też wyspie otwierać odtwarzacz.', 'Required if you skip step 2. Also lets the island open the player.'),
+      path:P([L('Otwórz', 'Open'), L('włącz ', 'turn on ') + H(L('Zezwalaj na wyświetlanie nad innymi', 'Allow display over other apps'))]),
+      more:L('<p>Otworzyła się lista aplikacji? Stuknij w niej TakeTheRedPill i włącz przełącznik.</p>', '<p>A list of apps opened? Tap TakeTheRedPill in it and turn on the switch.</p>') },
+    battery: { t:L('Bateria bez ograniczeń','Unrestricted battery'),
+      why:L('Zalecane, żeby Android nie usypiał aplikacji w tle.', 'Recommended, so Android doesn\'t put the app to sleep.'),
+      path:P(batteryPath(f)),
+      more:L('<p>Szukaj też pod nazwami ' + H('Bateria') + ', ' + H('Zużycie baterii') + '. Otworzyła się lista ' + H('Optymalizacja baterii') + '? Przełącz ją na wszystkie aplikacje ' + A_ + ' TakeTheRedPill ' + A_ + ' ' + H('Nie optymalizuj') + '.</p><p>Nie możesz znaleźć? Stuknij ' + H('Pomiń') + '. Jeśli wyspa będzie znikać, wróć tu.</p>',
+          '<p>Also look for ' + H('Battery') + ' or ' + H('Battery usage') + '. The ' + H('Battery optimization') + ' list opened? Switch it to all apps ' + A_ + ' TakeTheRedPill ' + A_ + ' ' + H('Don\'t optimize') + '.</p><p>Can\'t find it? Tap ' + H('Skip') + '. If the island keeps disappearing, come back here.</p>') + NAMES },
+    hyperbat: { t:L('Oszczędzanie baterii HyperOS','HyperOS battery saver'),
+      why:L('HyperOS ma osobne ustawienie.', 'HyperOS has its own setting.'),
+      path:P([L('Otwórz', 'Open'), H(L('Bez ograniczeń', 'No restrictions')), L('wróć i stuknij Zrobione', 'come back and tap Done')]) },
+    autostart: { t:L('Autostart','Autostart'),
+      why:L('Żeby wyspa działała po restarcie telefonu.', 'So the island works after a restart.'),
+      path:P([L('Otwórz', 'Open'), L('włącz przełącznik przy ', 'turn on the switch next to ') + H('TakeTheRedPill'), L('Zrobione', 'Done')]) },
+    popup: { t:L('Okna wyskakujące w tle','Background pop-ups'),
+      why:L('Bez tego wyspa może nie móc otworzyć odtwarzacza (gest „Otwórz odtwarzacz”).', 'Without it, the island may not be able to open the player (the “Open player” gesture).'),
+      path:P([L('Otwórz', 'Open'), H(L('Wyświetlaj wyskakujące okna podczas działania w tle', 'Display pop-up windows while running in the background')), H(L('Zawsze zezwalaj', 'Always allow'))]) },
+    samsleep: { t:L('Usypianie aplikacji (Samsung)','Sleeping apps (Samsung)'),
+      why:L('Samsung ma własne usypianie aplikacji.', 'Samsung has its own app sleeping.'),
+      path:P([L('Otwórz', 'Open'), H(L('Limity użycia w tle', 'Background usage limits')), H(L('Aplikacje nigdy nieusypiane', 'Never sleeping apps')), L('dodaj TakeTheRedPill', 'add TakeTheRedPill')]),
+      more:L('<p>Otworzyły się informacje o aplikacji? ' + P(['Bateria', H('Bez ograniczeń')]) + '</p>', '<p>App info opened instead? ' + P(['Battery', H('Unrestricted')]) + '</p>') },
+    vendor: { t:L('Ustawienia producenta (' + brand + ')','Manufacturer settings (' + brand + ')'),
+      why: stock ? L('Na tym telefonie zwykle nic więcej nie trzeba.', 'Usually nothing else is needed on this phone.')
+                 : L('Ten producent dodatkowo zamyka aplikacje w tle.', 'This manufacturer also closes background apps.'),
+      path: stock ? P([L('stuknij Zrobione', 'tap Done')])
+                  : P([L('Otwórz', 'Open'), L('poradnik dla twojego telefonu', 'guide for your phone'), L('zrób, co tam piszą', 'do what it says'), L('Zrobione', 'Done')]),
+      noOpen: stock,
+      more: f === 'motorola' ? L('<p>Motorola: wyłącz też ' + P(['Ustawienia', 'Bateria', H('Popraw baterię w czasie bezczynności')]) + '</p>', '<p>Motorola: also turn off ' + P(['Settings', 'Battery', H('Improve battery while inactive')]) + '</p>') : '' },
+    lock: { t:L('Blokada w ostatnich aplikacjach','Lock in recent apps'),
+      why:L('Dzięki temu czyszczenie ostatnich aplikacji jej nie zamknie.', 'Then clearing recent apps won\'t close it.'),
+      path: vendor === 'samsung'
+        ? P([L('ostatnie aplikacje', 'recent apps'), L('ikona ', 'icon ') + H('TakeTheRedPill') + L(' nad kartą', ' above its card'), H(L('Zablokuj tę aplikację', 'Lock this app')), L('Zrobione', 'Done')])
+        : P([L('ostatnie aplikacje', 'recent apps'), L('przytrzymaj kartę ', 'hold the ') + H('TakeTheRedPill') + L('', ' card'), L('kłódka', 'lock'), L('Zrobione', 'Done')]),
+      more: vendor === 'xiaomi' ? L('<p class="dim">Możesz też w ustawieniach wyspy HyperOS wyłączyć swój odtwarzacz, żeby wyspy się nie dublowały.</p>', '<p class="dim">You can also turn your player off in the HyperOS island settings so the islands don\'t double up.</p>')
+          : f === 'oppo' ? L('<p class="dim">Ten telefon ma własną wyspę (Live Alerts). Żeby wyspy się nie dublowały, wyłącz w niej swój odtwarzacz: ' + P(['Ustawienia', 'Powiadomienia i szybkie ustawienia', 'Live Alerts']) + '</p>', '<p class="dim">This phone has its own island (Live Alerts). So the islands don\'t double up, turn your player off there: ' + P(['Settings', 'Notifications & Quick Settings', 'Live Alerts']) + '</p>') : '',
+      noOpen:true }
+  };
+}
+
+function bar(done, total, width) {
+  const n = width, f = Math.round(n * done / total);
+  return '<span class="pbar"><i style="width:' + Math.round(100 * done / total) + '%"></i></span>' + done + '/' + total;
+}
+
+function renderWizard(st) {
+  const cols = Math.max(8, Math.floor(window.innerWidth / 8.5) - 16);
+  $('wprog').innerHTML = bar(st.done, st.total, Math.min(28, cols));
+  const STEPS = stepsFor(st.vendor, st.brand || '');
+  $('steps').innerHTML = st.steps.map((s, idx) => {
+    const k = STEPS[s.id];
+    let btns = '';
+    if (!k.noOpen) btns += '<button class="btn" data-open="' + s.id + '">' + L('Otwórz', 'Open') + '</button>';
+    if (!s.auto) btns += '<button class="btn' + (s.done ? ' on' : '') + '" data-mark="' + s.id + '">' + (s.done ? L('Zrobione ✓', 'Done ✓') : L('Zrobione', 'Done')) + '</button>';
+    else if (s.skip) btns += '<button class="btn" data-mark="' + s.id + '">' + L('Cofnij pominięcie', 'Undo skip') + '</button><span class="yel"> ' + L('Pominięte', 'Skipped') + '</span>';
+    else {
+      if (s.id === 'battery' && !s.done) btns += '<button class="btn" data-mark="battery">' + L('Pomiń', 'Skip') + '</button>';
+      btns += '<span class="' + (s.done ? 'ok' : 'bad') + '"> ' + (s.done ? 'OK' : L('Brak', 'Missing')) + '</span>';
+    }
+    const more = k.more && (!s.done || s.skip) ? '<details><summary>' + L('Nie widzisz tego? ▸', 'Can\'t see it? ▸') + '</summary>' + k.more + '</details>' : '';
+    return '<div class="step' + (s.done ? ' done' : '') + '"><div class="t">' + (idx + 1) + '. ' + k.t + '</div><div class="d">' + k.why + (s.done && !s.skip ? '' : k.path) + '</div>' + btns + more + '</div>';
+  }).join('');
+  $('wreq').classList.toggle('hidden', st.required);
+}
+
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]');
+  // przed ustawieniami ułatwień dostępu osobne okno z wyjaśnieniem i zgodą (wymóg Google Play)
+  if (o && o.dataset.open === 'access') { $('accModal').classList.remove('hidden'); return; }
+  if (o) { A.open(o.dataset.open); return; }
+  const m = e.target.closest('[data-mark]');
+  if (m) { const st = JSON.parse(A.status()); const s = st.steps.find(x => x.id === m.dataset.mark);
+    A.markDone(m.dataset.mark, !s.done); refresh(); }
+});
+
+$('wnext').onclick = () => {
+  const st = JSON.parse(A.status());
+  if (!st.required && !confirm(L('Bez kroku 1 i jednego z kroków 2 lub 3 wyspa nie zadziała. Przejść mimo to?', 'Without step 1 and one of steps 2 or 3 the island won\'t work. Continue anyway?'))) return;
+  A.setupFinished(); show('settings');
+  if (!JSON.parse(A.apps(false)).length) openPicker();
+};
+$('openwiz').onclick = () => show('wizard');
+document.addEventListener('click', e => { if (e.target.closest('#permfix')) show('wizard'); });
+
+function show(which) {
+  $('wizard').classList.toggle('hidden', which !== 'wizard');
+  $('settings').classList.toggle('hidden', which !== 'settings');
+  window.scrollTo(0, 0);
+  refresh();
+}
+
+// ---------- suwaki ----------
+const SIZE = [
+  { k:'scale', l:L('Wielkość tekstu','Text size'), min:1, max:4, step:1, u:'x', demo:'exp' },
+  { k:'cw', l:L('Szerokość zwiniętej','Collapsed width'), min:60, max:320, step:2, u:' dp', demo:'col' },
+  { k:'ch', l:L('Wysokość zwiniętej','Collapsed height'), min:20, max:90, step:1, u:' dp', demo:'col' },
+  { k:'ew', l:L('Szerokość rozwiniętej','Expanded width'), min:200, max:480, step:2, u:' dp', demo:'exp' },
+  { k:'posX', l:L('Przesunięcie w poziomie','Horizontal shift'), min:-200, max:200, step:1, u:' dp', demo:'col' },
+  { k:'posY', l:L('Odległość od góry ekranu','Distance from top of screen'), min:0, max:150, step:1, u:' dp', demo:'col' },
+  { k:'camGap', l:L('Odstęp od aparatu','Gap from camera'), min:-10, max:30, step:1, u:' dp', demo:'col' },
+];
+const BTNR = [
+  { k:'rewBack', l:L('Przewijanie do tyłu','Rewind'), min:5, max:120, step:5, u:' s' },
+  { k:'rewFwd', l:L('Przewijanie do przodu','Fast forward'), min:5, max:120, step:5, u:' s' },
+];
+const BEH1 = [
+  { k:'expTimeout', l:L('Rozwinięta zwija się po','Expanded collapses after'), min:0, max:60, step:1, u:' s', zero:L('nigdy','never') },
+];
+const BEH2 = [
+  { k:'colTimeout', l:L('Zwinięta chowa się po','Collapsed hides after'), min:3, max:120, step:1, u:' s' },
+  { k:'pauseHide', l:L('Po pauzie wyspa chowa się po','After pause the island hides after'), min:0, max:60, step:1, u:' s', zero:L('nigdy','never') },
+];
+
+function rowHtml(r) {
+  return '<div class="row" id="row_' + r.k + '"><div class="lbl">' + r.l + ' <em id="v_' + r.k + '"></em></div>' +
+    '<div class="ctl"><button class="pm" data-pm="-" data-k="' + r.k + '">-</button>' +
+    '<div class="rw"><input type="range" id="r_' + r.k + '" min="' + r.min + '" max="' + r.max + '" step="' + r.step + '"></div>' +
+    '<button class="pm" data-pm="+" data-k="' + r.k + '">+</button></div></div>';
+}
+const ALL = [...SIZE, ...BTNR, ...BEH1, ...BEH2];
+$('sizeRows').innerHTML = SIZE.map(rowHtml).join('');
+$('btnRows').innerHTML = BTNR.map(rowHtml).join('');
+$('behRows1').innerHTML = BEH1.map(rowHtml).join('');
+$('behRows2').innerHTML = BEH2.map(rowHtml).join('');
+
+function label(r, v) { return (r.zero && +v === 0) ? r.zero : v + r.u; }
+
+function setVal(r, v, save) {
+  v = Math.max(r.min, Math.min(+$('r_' + r.k).max, +v));
+  $('r_' + r.k).value = v;
+  $('v_' + r.k).textContent = label(r, v);
+  if (save) {
+    cfg[r.k] = v;
+    store(r.k, v);
+    if (r.k === 'rewBack' || r.k === 'rewFwd') syncCyc();
+    if (r.demo) autoDemo(r.demo === 'exp');
+  }
+}
+
+// Suwak zmienia się tylko przy przeciąganiu w poziomie. Samo dotknięcie albo przewijanie
+// strony w pionie nic nie zmienia, więc przy przewijaniu niczego się nie naklika.
+function dragRange(el, onValue) {
+  const box = el.parentElement;
+  let st = null;
+  box.addEventListener('pointerdown', e => { if (!el.disabled) st = { x:e.clientX, y:e.clientY, drag:false }; });
+  box.addEventListener('pointermove', e => {
+    if (!st) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.drag) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { st = null; return; }
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { st.drag = true; box.setPointerCapture(e.pointerId); }
+      else return;
+    }
+    const rc = el.getBoundingClientRect(), min = +el.min, max = +el.max, step = +el.step || 1;
+    let v = min + (max - min) * Math.max(0, Math.min(1, (e.clientX - rc.left - 9) / (rc.width - 18)));
+    v = Math.round((v - min) / step) * step + min;
+    if (+el.value !== v) { el.value = v; onValue(v); }
+  });
+  const end = () => { st = null; };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+}
+ALL.forEach(r => dragRange($('r_' + r.k), v => setVal(r, v, true)));
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pm]');
+  if (!b) return;
+  const r = ALL.find(x => x.k === b.dataset.k);
+  if ($('r_' + r.k).disabled) return;
+  setVal(r, +$('r_' + r.k).value + (b.dataset.pm === '+' ? r.step : -r.step), true);
+});
+
+// ---------- przełączniki ----------
+document.querySelectorAll('.chk[data-b]').forEach(el => {
+  el.onclick = () => {
+    if (el.classList.contains('dis')) return;
+    const k = el.dataset.b, v = !cfg[k];
+    cfg[k] = v; store(k, v); syncChecks();
+    if (k === 'colTime' || k === 'showEq') { syncEq(); autoDemo(false); }
+  };
+});
+function syncChecks() {
+  document.querySelectorAll('.chk[data-b]').forEach(el => el.classList.toggle('on', !!cfg[el.dataset.b]));
+  const nh = !!cfg.neverHide;
+  $('r_colTimeout').disabled = nh;
+  $('row_colTimeout').style.opacity = nh ? .45 : 1;
+}
+
+// ---------- equalizer ----------
+document.querySelectorAll('.radio[data-eq]').forEach(el => {
+  el.onclick = () => { cfg.eqStyle = +el.dataset.eq; store('eqStyle', el.dataset.eq); syncEq(); autoDemo(false); };
+});
+function syncEq() {
+  document.querySelectorAll('.radio[data-eq]').forEach(el => el.classList.toggle('on', +el.dataset.eq === +cfg.eqStyle));
+  $('eqBox').style.opacity = cfg.showEq ? 1 : .45;
+}
+
+// ---------- akcje gestów ----------
+const ACTS = PL
+  ? ['Nic', 'Przewiń do tyłu', 'Przewiń do przodu', 'Poprzedni utwór/odcinek', 'Następny utwór/odcinek',
+     'Play / pauza', 'Otwórz odtwarzacz', 'Schowaj wyspę', 'Rozwiń wyspę', 'Zwiń wyspę', 'Rozwiń / zwiń']
+  : ['Nothing', 'Rewind', 'Fast forward', 'Previous track/episode', 'Next track/episode',
+     'Play / pause', 'Open player', 'Hide island', 'Expand island', 'Collapse island', 'Expand / collapse'];
+const GEST_COL = [['tapC', L('Stuknięcie', 'Tap')], ['dtapC', L('Podwójne stuknięcie', 'Double tap')],
+  ['holdC', L('Przytrzymanie', 'Hold')], ['swipeL', L('← Przesunięcie w lewo', '← Swipe left')], ['swipeR', L('→ Przesunięcie w prawo', '→ Swipe right')]];
+const GEST_EXP = [['tapE', L('Stuknięcie', 'Tap')], ['dtapE', L('Podwójne stuknięcie', 'Double tap')], ['holdE', L('Przytrzymanie', 'Hold')]];
+function gestRow(g) {
+  return '<div class="row" id="gr_' + g[0] + '"><div class="lbl">' + g[1] + '</div><div class="ctl">' +
+    '<button class="cyc" data-gest="' + g[0] + '" data-lbl="' + g[1] + '"><span id="c_' + g[0] + '"></span> ▼</button></div></div>';
+}
+$('gestCol').innerHTML = GEST_COL.map(gestRow).join('');
+$('gestExp').innerHTML = GEST_EXP.map(gestRow).join('');
+function actLabel(i) {
+  if (i === 1) return L('Do tyłu ', 'Back ') + (cfg.rewBack || 10) + ' s';
+  if (i === 2) return L('Do przodu ', 'Forward ') + (cfg.rewFwd || 30) + ' s';
+  return ACTS[i];
+}
+function syncCyc() {
+  [...GEST_COL, ...GEST_EXP].forEach(g => { $('c_' + g[0]).textContent = actLabel(+cfg[g[0]]); });
+}
+// okienko z listą akcji dla gestu
+let gestKey = null;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-gest]'); if (!b) return;
+  gestKey = b.dataset.gest;
+  const grp = GEST_COL.some(g => g[0] === gestKey) ? L('Zwinięta wyspa', 'Collapsed island') : L('Rozwinięta wyspa', 'Expanded island');
+  $('gestT').textContent = '' + grp + ': ' + b.dataset.lbl + '';
+  $('gestList').innerHTML = ACTS.map((a, i) => '<span class="radio' + (i === +cfg[gestKey] ? ' on' : '') + '" data-act="' + i + '">' + actLabel(i) + '</span>').join('');
+  $('gestModal').classList.remove('hidden');
+});
+$('gestList').onclick = e => {
+  const a = e.target.closest('[data-act]'); if (!a || gestKey === null) return;
+  cfg[gestKey] = +a.dataset.act; store(gestKey, cfg[gestKey]); syncCyc();
+  $('gestModal').classList.add('hidden');
+};
+$('gestNo').onclick = () => $('gestModal').classList.add('hidden');
+
+// ---------- kolor ----------
+const DOS16 = ['#000000','#0000AA','#00AA00','#00AAAA','#AA0000','#AA00AA','#AA5500','#AAAAAA',
+               '#555555','#5555FF','#55FF55','#55FFFF','#FF5555','#FF55FF','#FFFF55','#FFFFFF'];
+// motywy z epoki: [id, nazwa PL, nazwa EN, tło, tytuł, podtytuł] – ta sama kolejność co Theme.ALL
+const THEMES = [
+  ['nc', 'Norton Commander', 'Norton Commander', '#0000AA', '#FFFF55', '#55FFFF'],
+  ['tp7', 'Turbo Pascal 7', 'Turbo Pascal 7', '#0000AA', '#FFFF55', '#AAAAAA'],
+  ['edit', 'MS-DOS Edit / QBasic', 'MS-DOS Edit / QBasic', '#0000AA', '#FFFFFF', '#AAAAAA'],
+  ['award', 'Award BIOS', 'Award BIOS', '#0000AA', '#FFFF55', '#FF5555'],
+  ['ami', 'AMI BIOS', 'AMI BIOS', '#AAAAAA', '#0000AA', '#000000'],
+  ['tv', 'Turbo Vision', 'Turbo Vision', '#AAAAAA', '#000000', '#00AA00'],
+  ['tverr', 'Turbo Vision – błąd', 'Turbo Vision – error', '#AA0000', '#FFFFFF', '#FFFF55'],
+  ['tvhelp', 'Turbo Vision – pomoc', 'Turbo Vision – help', '#00AAAA', '#000000', '#0000AA'],
+  ['prompt', 'Wiersz poleceń DOS', 'DOS prompt', '#000000', '#FFFFFF', '#AAAAAA'],
+  ['mono', 'Monitor zielony', 'Green monitor', '#000000', '#55FF55', '#00AA00'],
+  ['amber', 'Monitor bursztynowy', 'Amber monitor', '#000000', '#FFB000', '#C08000'],
+  ['bsod', 'Niebieski ekran Win 9x', 'Win 9x blue screen', '#0000AA', '#FFFFFF', '#AAAAAA'],
+  ['hotpink', 'DOS Shell – Hot Pink', 'DOS Shell – Hot Pink', '#FFFFFF', '#AA00AA', '#555555'],
+  ['emerald', 'DOS Shell – Emerald City', 'DOS Shell – Emerald City', '#FFFFFF', '#00AA00', '#555555'],
+  ['turq', 'DOS Shell – Turquoise', 'DOS Shell – Turquoise', '#55FFFF', '#000000', '#0000AA'],
+  ['win31', 'Windows 3.1', 'Windows 3.1', '#FFFFFF', '#000080', '#000000'],
+  ['cga1', 'CGA – paleta 1', 'CGA – palette 1', '#000000', '#FF55FF', '#55FFFF'],
+  ['cga0', 'CGA – paleta 0', 'CGA – palette 0', '#000000', '#FFFF55', '#55FF55'],
+];
+$('themes').innerHTML = THEMES.map((t, i) => '<div data-th="' + i + '" style="background:' + t[3] + '"><i style="color:' + t[4] + '">' + (PL ? t[1] : t[2]) +
+  '</i><i style="color:' + t[5] + '">C:\\&gt;_ 12:30</i></div>').join('');
+$('themes').onclick = e => {
+  const d = e.target.closest('[data-th]'); if (!d) return;
+  cfg.theme = +d.dataset.th; store('theme', d.dataset.th); syncColorMode(); autoDemo(null);
+};
+$('sw').innerHTML = DOS16.map(c => '<div data-c="' + c + '" style="background:' + c + '"></div>').join('');
+$('sw').onclick = e => { const d = e.target.closest('[data-c]'); if (d) setColor(d.dataset.c, true); };
+
+document.querySelectorAll('.radio[data-cm]').forEach(el => {
+  el.onclick = () => { cfg.colorMode = el.dataset.cm; store('colorMode', cfg.colorMode); syncColorMode(); autoDemo(null); };
+});
+// RedPill: jasny, ciemny, według okładki albo automatycznie (inne wartości = automatycznie)
+function lookMode() { return ['light', 'dark', 'cover', 'auto'].includes(cfg.colorMode) ? cfg.colorMode : 'auto'; }
+function applyLook() {
+  const m = lookMode();
+  const dark = m === 'dark' || (m !== 'light' && A.night && A.night());
+  document.body.classList.toggle('dark', dark);
+  if (A.setBars) A.setBars(dark ? '#111015' : '#F4F2EC', !dark);
+}
+function syncColorMode() {
+  document.querySelectorAll('.radio[data-cm]').forEach(el => el.classList.toggle('on', el.dataset.cm === lookMode()));
+  applyLook();
+  const m = cfg.colorMode;
+  $('customBox').classList.toggle('hidden', m !== 'custom');
+  $('coverNote').classList.toggle('hidden', m !== 'cover');
+  $('themeBox').classList.toggle('hidden', m !== 'theme' && m !== 'coverTheme');
+  $('coverThemeNote').classList.toggle('hidden', m !== 'coverTheme');
+  document.querySelectorAll('[data-th]').forEach(d => d.classList.toggle('sel', +d.dataset.th === +cfg.theme));
+}
+
+function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function rgbToHex(r, g, b) { return '#' + [r, g, b].map(x => Math.round(x).toString(16).padStart(2, '0')).join('').toUpperCase(); }
+function rgbToHsv(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0; if (d) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+  return [h, mx ? d / mx : 0, mx]; }
+function hsvToRgb(h, s, v) { const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c; let r = 0, g = 0, b = 0;
+  if (h < 60) [r, g, b] = [c, x, 0]; else if (h < 120) [r, g, b] = [x, c, 0]; else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c]; else if (h < 300) [r, g, b] = [x, 0, c]; else [r, g, b] = [c, 0, x];
+  return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; }
+
+let hsv = [240, 1, .67];
+const wheel = $('wheel'), wctx = wheel.getContext('2d');
+function drawWheel() {
+  const W = wheel.width, R = W / 2, img = wctx.createImageData(W, W), px = 4; // kanciaste "piksele"
+  for (let y = 0; y < W; y += px) for (let x = 0; x < W; x += px) {
+    const dx = x + px / 2 - R, dy = y + px / 2 - R, d = Math.sqrt(dx * dx + dy * dy);
+    if (d > R) continue;
+    let h = Math.atan2(dy, dx) * 180 / Math.PI; if (h < 0) h += 360;
+    const [r, g, b] = hsvToRgb(h, d / R, hsv[2]);
+    for (let yy = 0; yy < px; yy++) for (let xx = 0; xx < px; xx++) {
+      const i = ((y + yy) * W + x + xx) * 4; img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255; }
+  }
+  wctx.putImageData(img, 0, 0);
+  const a = hsv[0] * Math.PI / 180, rr = hsv[1] * R;
+  const cx = R + Math.cos(a) * rr, cy = R + Math.sin(a) * rr;
+  wctx.strokeStyle = '#FFF'; wctx.lineWidth = 2; wctx.strokeRect(cx - 6, cy - 6, 12, 12);
+  wctx.strokeStyle = '#000'; wctx.strokeRect(cx - 8, cy - 8, 16, 16);
+}
+function pickWheel(e) {
+  const r = wheel.getBoundingClientRect(), R = r.width / 2;
+  const dx = e.clientX - r.left - R, dy = e.clientY - r.top - R;
+  let h = Math.atan2(dy, dx) * 180 / Math.PI; if (h < 0) h += 360;
+  hsv[0] = h; hsv[1] = Math.min(1, Math.sqrt(dx * dx + dy * dy) / R);
+  if (hsv[2] < .05) hsv[2] = .67;
+  setColor(rgbToHex(...hsvToRgb(...hsv)), true, true);
+}
+let dragging = false, lastSend = 0, wst = null;
+wheel.addEventListener('pointerdown', e => { wst = { x:e.clientX, y:e.clientY, moved:false }; });
+wheel.addEventListener('pointermove', e => {
+  if (!wst) return;
+  const dx = e.clientX - wst.x, dy = e.clientY - wst.y;
+  if (!dragging) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { wst = null; return; }
+    if (Math.abs(dx) > 10) { dragging = true; wheel.setPointerCapture(e.pointerId); } else return;
+  }
+  pickWheel(e);
+});
+wheel.addEventListener('pointerup', e => { if (wst && !dragging) pickWheel(e); dragging = false; wst = null; });
+wheel.addEventListener('pointercancel', () => { dragging = false; wst = null; });
+dragRange($('vslider'), v => { hsv[2] = v / 100; setColor(rgbToHex(...hsvToRgb(...hsv)), true, true); });
+
+function setColor(hex, save, fromHsv) {
+  if (!/^#[0-9A-F]{6}$/i.test(hex)) return;
+  hex = hex.toUpperCase();
+  if (!fromHsv) hsv = rgbToHsv(...hexToRgb(hex));
+  $('hex').value = hex; $('preview').style.background = hex;
+  $('vslider').value = Math.round(hsv[2] * 100); $('vval').textContent = Math.round(hsv[2] * 100) + '%';
+  document.querySelectorAll('#sw div').forEach(d => d.classList.toggle('sel', d.dataset.c === hex));
+  drawWheel();
+  if (save) {
+    cfg.color = hex;
+    const now = Date.now();
+    if (now - lastSend > 40 || !dragging) { store('color', hex); lastSend = now; }
+    autoDemo(null);
+  }
+}
+$('hex').addEventListener('input', () => {
+  let v = $('hex').value.trim(); if (v && v[0] !== '#') v = '#' + v;
+  if (/^#[0-9A-F]{6}$/i.test(v)) setColor(v, true);
+});
+
+// ---------- demo ----------
+let demoOn = false, demoExp = false;
+function syncDemo() {
+  $('demoBtn').textContent = (demoOn ? L('Ukryj podgląd', 'Hide preview') : L('Pokaż na ekranie', 'Show on screen'));
+  $('demoBtn').classList.toggle('on', demoOn);
+  $('demoCol').classList.toggle('on', demoOn && !demoExp);
+  $('demoExp').classList.toggle('on', demoOn && demoExp);
+}
+function setDemo(on, exp) {
+  if (on && !A.demo(true, exp)) { $('demoErr').classList.remove('hidden'); return; }
+  if (!on) A.demo(false, false);
+  $('demoErr').classList.add('hidden');
+  demoOn = on; demoExp = exp; syncDemo();
+}
+function autoDemo(exp) {
+  if (exp === null) { if (!demoOn) setDemo(true, false); return; }
+  if (!demoOn || demoExp !== exp) setDemo(true, exp);
+}
+$('demoBtn').onclick = () => setDemo(!demoOn, demoExp);
+$('demoCol').onclick = () => setDemo(true, false);
+$('demoExp').onclick = () => setDemo(true, true);
+window.onDemoOff = () => { demoOn = false; syncDemo(); };
+syncDemo();
+
+$('fitcam').onclick = () => {
+  const ok = A.fitCamera();
+  $('fitmsg').textContent = ok ? L('Ustawiono wysokość i położenie na otworze aparatu.', 'Height and position set to the camera hole.')
+    : L('Telefon nie podaje położenia aparatu. Ustaw suwakami.', 'This phone doesn\'t report the camera position. Use the sliders.');
+  loadCfg(); autoDemo(false);
+};
+
+// ---------- aplikacje ----------
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])); }
+function appItem(a, gear) {
+  return '<span class="app' + (a.on ? ' on' : '') + '" data-pkg="' + esc(a.pkg) + '">' +
+    (gear ? '<button class="gear" data-prof="' + esc(a.pkg) + '" data-lbl="' + esc(a.label) + '">⚙</button>' : '') + esc(a.label) +
+    '<small>' + esc(a.pkg) + (a.seen ? ' <b>• ' + L('odtwarzała', 'played') + '</b>' : '') +
+    (gear && a.prof ? ' <i>• ' + L('własny profil', 'own profile') + '</i>' : '') + '</small></span>';
+}
+function renderApps() {
+  const list = JSON.parse(A.apps(false));
+  $('apps').innerHTML = list.length ? list.map(a => appItem(a, true)).join('')
+    : '<p class="yel">' + L('Brak wybranych aplikacji. Stuknij „Dodaj aplikacje…” i zaznacz swój odtwarzacz.', 'No apps selected. Tap “Add apps…” and check your player.') + '</p>';
+  $('appswarn').classList.toggle('hidden', list.length > 0);
+}
+function toggleApp(e) {
+  const g = e.target.closest('[data-prof]');
+  if (g) { enterProfile(g.dataset.prof, g.dataset.lbl); return; }
+  const a = e.target.closest('[data-pkg]'); if (!a) return;
+  const on = !a.classList.contains('on'); a.classList.toggle('on', on); A.setApp(a.dataset.pkg, on);
+}
+$('apps').onclick = toggleApp;
+
+// okno wyboru aplikacji: wykryte odtwarzacze na górze, potem wszystkie zainstalowane
+let allApps = [];
+function renderPicker() {
+  const q = $('appsQ').value.trim().toLowerCase();
+  const f = allApps.filter(a => !q || a.label.toLowerCase().includes(q) || a.pkg.includes(q));
+  const seen = f.filter(a => a.seen || a.player), rest = f.filter(a => !a.seen && !a.player);
+  let h = '';
+  if (seen.length) h += '<div class="grp">' + L('Odtwarzacze', 'Players') + '</div>' + seen.map(a => appItem(a)).join('');
+  if (rest.length) h += '<div class="grp">' + L('Wszystkie aplikacje', 'All apps') + '</div>' + rest.map(a => appItem(a)).join('');
+  $('appsList').innerHTML = h || '<p>' + L('Nic nie znaleziono.', 'Nothing found.') + '</p>';
+}
+function openPicker() {
+  allApps = JSON.parse(A.apps(true));
+  $('appsQ').value = ''; renderPicker();
+  $('appsModal').classList.remove('hidden');
+}
+$('appsAdd').onclick = openPicker;
+document.addEventListener('click', e => { if (e.target.closest('#appsfix')) openPicker(); });
+$('appsList').onclick = e => {
+  toggleApp(e);
+  const a = e.target.closest('[data-pkg]'); if (!a) return;
+  const it = allApps.find(x => x.pkg === a.dataset.pkg); if (it) it.on = a.classList.contains('on');
+};
+$('appsQ').addEventListener('input', renderPicker);
+$('appsDone').onclick = () => { $('appsModal').classList.add('hidden'); renderApps(); };
+
+// ---------- start ----------
+function loadCfg() {
+  if (prof) { loadProfile(); return; }
+  applyCfg(JSON.parse(A.config()));
+}
+function applyCfg(c) {
+  cfg = c;
+  $('r_ew').max = Math.max(260, cfg.screenDp);
+  ALL.forEach(r => setVal(r, cfg[r.k], false));
+  syncChecks(); syncColorMode(); syncEq(); syncCyc(); syncBtn(); syncEs(); setColor(cfg.color, false);
+  markOwn();
+}
+
+// ---------- przyciski ----------
+document.querySelectorAll('.radio[data-bm]').forEach(el => {
+  el.onclick = () => { cfg.btnMode = +el.dataset.bm; store('btnMode', el.dataset.bm); syncBtn(); autoDemo(true); };
+});
+document.querySelectorAll('.radio[data-es]').forEach(el => {
+  el.onclick = () => { cfg.expSize = +el.dataset.es; store('expSize', el.dataset.es); syncEs(); autoDemo(true); };
+});
+function syncEs() {
+  document.querySelectorAll('.radio[data-es]').forEach(el => el.classList.toggle('on', +el.dataset.es === +(cfg.expSize || 0)));
+}
+function syncBtn() {
+  document.querySelectorAll('.radio[data-bm]').forEach(el => el.classList.toggle('on', +el.dataset.bm === +cfg.btnMode));
+}
+
+// ---------- zapis: ustawienia główne albo profil aplikacji ----------
+// W profilu zmienione ustawienie staje się "własne"; reszta idzie za głównymi.
+// Kolor (tryb, motyw, hex) i equalizer (wł., styl) są grupą: zmiana jednego zapisuje całą grupę,
+// żeby np. wybrany motyw nie zależał od trybu koloru z głównych.
+const PROF_KEYS = ['colorMode','theme','color','showEq','eqStyle','colTime','btnMode','rewBack','rewFwd','seekBar',
+  'expTimeout','colTimeout','neverHide','pauseHide','haptic','hidePausedOnly','tapC','dtapC','holdC','swipeL','swipeR','tapE','dtapE','holdE'];
+const GROUPS = [['colorMode','theme','color'], ['showEq','eqStyle']];
+let prof = null;   // { pkg, label, own:[], enabled }
+function store(k, v) {
+  if (!prof) { A.set(k, String(v)); return; }
+  if (!PROF_KEYS.includes(k)) return;
+  const grp = GROUPS.find(g => g.includes(k)) || [k];
+  grp.forEach(g => {
+    if (g !== k && prof.own.includes(g)) return;
+    A.pset(prof.pkg, g, String(g === k ? v : cfg[g]));
+    if (!prof.own.includes(g)) prof.own.push(g);
+  });
+  prof.enabled = true;
+  markOwn();
+}
+// znaczniki "własne / jak w głównych" przy ustawieniach (widoczne tylko w profilu)
+function addMarkers() {
+  const mk = keys => { const d = document.createElement('div'); d.className = 'pk'; d.dataset.pk = keys; return d; };
+  [...BTNR, ...BEH1, ...BEH2].forEach(r => { if (PROF_KEYS.includes(r.k)) $('row_' + r.k).after(mk(r.k)); });
+  document.querySelectorAll('.chk[data-b]').forEach(el => { if (PROF_KEYS.includes(el.dataset.b)) el.after(mk(el.dataset.b)); });
+  [...GEST_COL, ...GEST_EXP].forEach(g => $('gr_' + g[0]).after(mk(g[0])));
+}
+addMarkers();
+function markOwn() {
+  document.querySelectorAll('.pk[data-pk]').forEach(el => {
+    if (!prof) { el.innerHTML = ''; return; }
+    const keys = el.dataset.pk.split(','), own = keys.some(k => prof.own.includes(k));
+    el.innerHTML = own
+      ? '<span class="own">● ' + L('własne dla tej aplikacji', 'own for this app') + '</span><button class="lnk" data-revert="' + keys.join(',') + '">↺ ' + L('jak w głównych', 'as in main') + '</button>'
+      : '<span class="inh">= ' + L('jak w głównych', 'as in main settings') + '</span>';
+  });
+  if (prof) $('profOn').classList.toggle('on', !!prof.enabled);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-revert]'); if (!b || !prof) return;
+  A.punset(prof.pkg, b.dataset.revert); loadProfile(); autoDemo(null);
+});
+function loadProfile() {
+  const c = JSON.parse(A.pconfig(prof.pkg));
+  prof.own = c.own || []; prof.enabled = !!c.enabled;
+  applyCfg(c);
+}
+function syncTrap() {
+  const t = !!prof || ['impModal', 'appsModal', 'accModal'].some(id => !$(id).classList.contains('hidden'));
+  if (t !== lastTrap && A.backTrap) { lastTrap = t; A.backTrap(t); }
+}
+let lastTrap = false;
+new MutationObserver(syncTrap).observe(document.body, { subtree:true, attributes:true, attributeFilter:['class'] });
+function enterProfile(pkg, label) {
+  prof = { pkg, label, own:[], enabled:false };
+  $('profTitle').textContent = '' + L('PROFIL', 'PROFILE') + ': ' + label + '';
+  document.body.classList.add('prof');
+  A.demoProfile(pkg);
+  loadProfile();
+  window.scrollTo(0, 0);
+}
+function exitProfile() {
+  prof = null;
+  document.body.classList.remove('prof');
+  A.demoProfile('');
+  loadCfg(); renderApps();
+  $('apps').scrollIntoView();
+}
+$('profBack').onclick = exitProfile;
+$('profOn').onclick = () => { prof.enabled = !prof.enabled; A.penable(prof.pkg, prof.enabled); markOwn(); };
+$('profClear').onclick = () => {
+  if (!confirm(L('Wyczyścić profil? Wszystkie ustawienia tej aplikacji wrócą do głównych.', 'Clear the profile? All settings of this app go back to the main ones.'))) return;
+  A.punset(prof.pkg, PROF_KEYS.join(',')); A.penable(prof.pkg, false); loadProfile(); autoDemo(null);
+};
+window.onBack = () => { if (!$('accModal').classList.contains('hidden')) { $('accNo').click(); return true; }
+  if (prof) { exitProfile(); return true; } if (!$('impModal').classList.contains('hidden')) { $('impNo').click(); return true; }
+  if (!$('appsModal').classList.contains('hidden')) { $('appsDone').click(); return true; } return false; };
+
+// ---------- kopia ustawień ----------
+$('bkExp').onclick = () => { $('bkMsg').textContent = ''; A.exportCfg(); };
+$('bkImp').onclick = () => { $('bkMsg').textContent = ''; A.importCfg(); };
+window.onExportDone = ok => {
+  $('bkMsg').innerHTML = ok ? '<span class="ok">' + L('Zapisano ustawienia do pliku.', 'Settings saved to the file.') + '</span>'
+    : '<span class="bad">' + L('Nie udało się zapisać pliku.', 'Couldn\'t save the file.') + '</span>';
+};
+window.onImportPreview = s => {
+  if (!s) { $('bkMsg').innerHTML = '<span class="bad">' + L('To nie jest plik ustawień TakeTheRedPill albo jest uszkodzony.', 'This isn\'t a TakeTheRedPill settings file, or it\'s damaged.') + '</span>'; return; }
+  // polska odmiana: 1 profil, 2 profile, 5 profili
+  const pl = (n, a1, a2, a5, en1, enN) => n + ' ' + (PL ? (n === 1 ? a1 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? a2 : a5) : (n === 1 ? en1 : enN));
+  $('impBody').innerHTML = '<p>' + L('Plik z wersji ', 'File from version ') + esc(s.version) + ':</p><ul>' +
+    '<li>' + pl(s.settings, 'ustawienie', 'ustawienia', 'ustawień', 'setting', 'settings') + '</li>' +
+    '<li>' + pl(s.apps, 'aplikacja na liście', 'aplikacje na liście', 'aplikacji na liście', 'app on the list', 'apps on the list') + '</li>' +
+    '<li>' + pl(s.profiles, 'profil aplikacji', 'profile aplikacji', 'profili aplikacji', 'app profile', 'app profiles') + '</li></ul><p>' +
+    L('Obecne ustawienia i profile zostaną zastąpione.', 'Your current settings and profiles will be replaced.') + '</p>';
+  $('impModal').classList.remove('hidden');
+};
+$('accNo').onclick = () => $('accModal').classList.add('hidden');
+$('accYes').onclick = () => { $('accModal').classList.add('hidden'); A.open('access'); };
+$('impNo').onclick = () => { A.importCancel(); $('impModal').classList.add('hidden'); };
+$('impYes').onclick = () => {
+  const ok = A.importApply();
+  $('impModal').classList.add('hidden');
+  if (prof) { prof = null; document.body.classList.remove('prof'); A.demoProfile(''); }
+  loadCfg(); renderApps();
+  $('bkMsg').innerHTML = ok ? '<span class="ok">' + L('Wczytano ustawienia z pliku.', 'Settings loaded from the file.') + '</span>'
+    : '<span class="bad">' + L('Nie udało się wczytać ustawień.', 'Couldn\'t load the settings.') + '</span>';
+};
+
+function refresh() {
+  const st = JSON.parse(A.status());
+  renderWizard(st);
+  const ON = '<span class="ok">' + L('Działa', 'Running') + '</span>';
+  $('svc').innerHTML = st.service ? ON : (st.steps[0].done ? '<span class="yel">' + L('Uruchamia się…', 'Starting…') + '</span>'
+    : '<span class="bad">' + L('Nie działa – brak dostępu do powiadomień', 'Not working – no notification access') + '</span>');
+  $('acc').innerHTML = st.accessOn ? '<span class="ok">' + L('Na górze, przy aparacie', 'At the top, by the camera') + '</span>' : '<span class="yel">' + L('Pod paskiem (włącz ułatwienia dostępu – krok 2)', 'Below the bar (turn on accessibility – step 2)') + '</span>';
+  $('permcount').innerHTML = (st.done === st.total ? '<span class="ok">' : '<span class="yel">') + bar(st.done, st.total, 10) + '</span>';
+  $('permwarn').classList.toggle('hidden', st.required);
+  renderApps();
+}
+
+window.onResume = () => { applyLook(); refresh(); };
+
+
+$('ver').textContent = A.version();
+document.querySelectorAll('.v2').forEach(e => e.textContent = A.version());
+if (A.demoProfile) A.demoProfile('');
+loadCfg();
+applyLook();
+const st0 = JSON.parse(A.status());
+show(st0.setupDone && st0.required ? 'settings' : 'wizard');
+</script>
+</body>
+</html>

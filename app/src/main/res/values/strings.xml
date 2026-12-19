@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TakeTheRedPill</string>
+    <string name="listener_label">TakeTheRedPill – island</string>
+    <string name="access_desc">Shows the island at the very top of the screen, by the camera. It does not read screen content, does not see what you type and does not perform any actions. The app has no internet access.</string>
+    <string name="no_title">(no title)</string>
+    <string name="demo_title">Ep. 214: Nothing, again – the whole story about nothing</string>
+    <string name="demo_sub">About Nothing · DEMO</string>
+    <string name="demo_cover">demo_cover_en.png</string>
+</resources>

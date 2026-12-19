@@ -1,0 +1,25 @@
+# Android Studio / Gradle
+.gradle/
+.idea/
+*.iml
+local.properties
+build/
+app/build/
+app/release/
+app/debug/
+captures/
+.kotlin/
+
+# signing keys - never commit these
+*.jks
+*.keystore
+
+# build outputs
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.apk
+*.aab
+*.idsig
+
+# clean copy prepared for manual upload
+_github/
