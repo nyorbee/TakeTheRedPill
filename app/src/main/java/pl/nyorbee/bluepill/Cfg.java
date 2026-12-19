@@ -37,6 +37,7 @@ public final class Cfg {
     public static final String NEVER_HIDE = "neverHide";    // zwinięta nie znika podczas grania
     public static final String PAUSE_HIDE = "pauseHide";    // s po pauzie
     public static final String COL_TIME = "colTime";        // pozostały czas na zwiniętej
+    public static final String COL_JOIN = "colJoin";        // RedPill: zwinięta w jednej pastylce
     public static final String SHOW_EQ = "showEq";          // equalizer na zwiniętej
     public static final String EQ_STYLE = "eqStyle";        // 0..6
     public static final String SWIPE_L = "swipeL";          // akcja przesunięcia w lewo (IslandManager.ACT_*)
@@ -73,7 +74,7 @@ public final class Cfg {
             HAPTIC, HIDE_PAUSED_ONLY, TAP_C, DTAP_C, HOLD_C, SWIPE_L, SWIPE_R, TAP_E, DTAP_E, HOLD_E};
     static final Set<String> PROFILED_SET = new HashSet<>(java.util.Arrays.asList(PROFILED));
 
-    public static final String[] BOOL_KEYS = {SEEKBAR, NEVER_HIDE, SHOW_ALL, COL_TIME, SHOW_EQ, HAPTIC,
+    public static final String[] BOOL_KEYS = {SEEKBAR, NEVER_HIDE, SHOW_ALL, COL_TIME, COL_JOIN, SHOW_EQ, HAPTIC,
             HIDE_LAND, HIDE_PAUSED_ONLY};
     public static final String[] STR_KEYS = {COLOR_MODE, COLOR};
     public static final String[] INT_KEYS = {SCALE, CW, CH, EW, POSX, POSY, CAM_GAP, REW_BACK, REW_FWD,
@@ -196,6 +197,7 @@ public final class Cfg {
         switch (k) {
             case NEVER_HIDE: return true;
             case SHOW_EQ: return true;
+            case COL_JOIN: return true;
             case HAPTIC: return true;
             case HIDE_LAND: return true;
         }

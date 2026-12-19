@@ -345,6 +345,9 @@ public class IslandView extends View {
         int timeL = -1, timeR = -1;
         int coverL = -1, coverR = -1;   // okładka obok pierścienia (gdy w środku jest aparat)
         boolean combo;                  // okładka i equalizer w jednej pigułce (eqL..eqR)
+        boolean join;                   // wszystko w jednej pastylce (pillL..pillR, wysokość th)
+        int pillL, pillR;
+        float th;                       // wysokość pigułek
     }
 
     private Boolean topCut;
@@ -402,6 +405,9 @@ public class IslandView extends View {
         int core = Math.round(ringR + ringStroke() / 2 + tagGap());
         CLayout L = new CLayout();
         L.ringR = ringR;
+        L.join = Cfg.b(ctx, Cfg.COL_JOIN);
+        // jedna pastylka jest tak wysoka jak pierścień, żeby obejmowała go gładko
+        L.th = L.join ? Math.min(h, Math.max(tagH(h), 2 * ringR + ringStroke() + d(5))) : tagH(h);
         if (!cam) {
             // okładka jest w środku pierścienia: equalizer po lewej, czas po prawej
             int half = Math.max(core + ew, core + tw) + Math.round(d(2));
@@ -409,12 +415,12 @@ public class IslandView extends View {
             L.camX = half;
             if (eq) { L.eqR = half - core; L.eqL = L.eqR - ew; }
             if (time) { L.timeL = half + core; L.timeR = L.timeL + tw; }
-            return L;
+            return pill(L, half, core);
         }
         // w środku pierścienia jest aparat: okładka idzie na bok, jak w BluePill
         // z czasem:  [okładka][equalizer] (aparat) [czas]
         // bez czasu: [okładka] (aparat) [equalizer]
-        int cw = Math.round(tagH(h));
+        int cw = Math.round(L.th);
         if (eq && time) {
             // [okładka + equalizer] (aparat) [czas] – dwie pigułki tej samej szerokości
             int in = Math.round(ds(2));
@@ -429,7 +435,7 @@ public class IslandView extends View {
             L.eqR = half - core; L.eqL = L.eqR - side;
             L.coverL = L.eqL + in; L.coverR = L.coverL + cd;
             L.timeL = half + core; L.timeR = L.timeL + side;
-            return L;
+            return pill(L, half, core);
         }
         // [okładka] (aparat) [czas albo equalizer]
         int rw = time ? tw : (eq ? ew : 0);
@@ -439,7 +445,32 @@ public class IslandView extends View {
         L.coverR = half - core; L.coverL = L.coverR - cw;
         if (time) { L.timeL = half + core; L.timeR = L.timeL + tw; }
         else if (eq) { L.eqL = half + core; L.eqR = L.eqL + ew; }
+        return pill(L, half, core);
+    }
+
+    /** Wspólna pastylka: od skrajnego lewego do skrajnego prawego elementu, symetrycznie wokół aparatu. */
+    private CLayout pill(CLayout L, int half, int core) {
+        if (!L.join) return L;
+        int side = Math.round(L.ringR + ringStroke() / 2 + d(2.5f));
+        if (L.eqL >= 0) side = Math.max(side, half - L.eqL);
+        if (L.coverL >= 0) side = Math.max(side, half - L.coverL);
+        if (L.timeR >= 0) side = Math.max(side, L.timeR - half);
+        if (L.eqR >= 0) side = Math.max(side, L.eqR - half);
+        L.pillL = half - side;
+        L.pillR = half + side;
         return L;
+    }
+
+    /** Kolor pierścienia, który na pewno odróżnia się od tła pod nim (także w kolorach z okładki). */
+    private int ringOn(int want, int bg) {
+        if (contrast(want, bg) >= 2.2) return want;
+        if (contrast(pal.tagTx, bg) >= 2.2) return pal.tagTx;
+        return lum(bg) < 0.18 ? 0xFFFFFFFF : 0xFF111111;
+    }
+
+    private static double contrast(int a, int b) {
+        double la = lum(a), lb = lum(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
     }
 
     private void drawCollapsed(Canvas c, int w, int h) {
@@ -449,33 +480,44 @@ public class IslandView extends View {
         boolean cam = mgr.overStatusBar() && topCut != null && topCut;
         // pierścień: ślad + postęp
         float frac = progress();
+        float th = L.th, tr = th / 2;
+        if (L.join) {
+            fp.setColor(pal.tagBg);
+            rf.set(L.pillL, cy - th / 2, L.pillR, cy + th / 2);
+            c.drawRoundRect(rf, tr, tr, fp);
+        }
+        // pierścień zawsze odcina się od tła: na pastylce od jej koloru, osobno od czarnego paska stanu
+        int under = L.join ? pal.tagBg : (cam ? 0xFF000000 : pal.tagBg);
+        int ringCol = ringOn(L.join ? pal.eq : pal.ring, under);
+        int ringTrack = (ringCol & 0x00FFFFFF) | 0x40000000;
         sp.setStrokeWidth(ringStroke());
-        sp.setColor(0x38FFFFFF);
+        sp.setColor(ringTrack);
         c.drawCircle(cx, cy, L.ringR, sp);
         if (!cam) {
             // brak aparatu: tło i okładka w środku pierścienia
             fp.setColor(pal.tagBg);
             c.drawCircle(cx, cy, L.ringR + ringStroke() / 2, fp);
             drawCoverCircle(c, cx, cy, L.ringR - ringStroke());
-            sp.setColor(0x33000000);
+            sp.setColor(ringTrack);
             c.drawCircle(cx, cy, L.ringR, sp);
         } else {
             // czarne kółko pod aparatem, żeby szczelina między aparatem a pierścieniem była równa
             fp.setColor(0xFF000000);
             c.drawCircle(cx, cy, L.ringR - ringStroke() / 2, fp);
         }
-        sp.setColor(pal.ring);
+        sp.setColor(ringCol);
         rf.set(cx - L.ringR, cy - L.ringR, cx + L.ringR, cy + L.ringR);
         if (frac > 0) c.drawArc(rf, -90, Math.max(2f, 360f * frac), false, sp);
 
-        float th = tagH(h), tr = th / 2;
         if (L.eqL >= 0) {
-            fp.setColor(pal.tagBg);
-            rf.set(L.eqL, cy - th / 2, L.eqR, cy + th / 2);
-            c.drawRoundRect(rf, tr, tr, fp);
+            if (!L.join) {
+                fp.setColor(pal.tagBg);
+                rf.set(L.eqL, cy - th / 2, L.eqR, cy + th / 2);
+                c.drawRoundRect(rf, tr, tr, fp);
+            }
             float eqw = 4 * ds(3.5f) + 3 * ds(2.5f);
             float a = L.combo ? L.coverR : L.eqL, b = L.eqR;
-            drawEq(c, (a + b - eqw) / 2f, cy, th - ds(10));
+            drawEq(c, (a + b - eqw) / 2f, cy, Math.min(th, ds(28)) - ds(10));
         }
         if (L.combo) {
             float r = (L.coverR - L.coverL) / 2f;
@@ -485,12 +527,14 @@ public class IslandView extends View {
             float ccx = (L.coverL + L.coverR) / 2f;
             fp.setColor(pal.tagBg);
             c.drawCircle(ccx, cy, r, fp);
-            drawCoverCircle(c, ccx, cy, r - d(1.5f));
+            drawCoverCircle(c, ccx, cy, r - (L.join ? ds(3) : d(1.5f)));
         }
         if (L.timeL >= 0) {
-            fp.setColor(pal.tagBg);
-            rf.set(L.timeL, cy - th / 2, L.timeR, cy + th / 2);
-            c.drawRoundRect(rf, tr, tr, fp);
+            if (!L.join) {
+                fp.setColor(pal.tagBg);
+                rf.set(L.timeL, cy - th / 2, L.timeR, cy + th / 2);
+                c.drawRoundRect(rf, tr, tr, fp);
+            }
             timePaint();
             tp.setColor(pal.tagTx);
             tp.setTextAlign(Paint.Align.CENTER);
