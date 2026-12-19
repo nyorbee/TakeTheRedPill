@@ -343,6 +343,7 @@ public class IslandView extends View {
         int eqL = -1, eqR = -1;
         int timeL = -1, timeR = -1;
         int coverL = -1, coverR = -1;   // okładka obok pierścienia (gdy w środku jest aparat)
+        boolean combo;                  // okładka i equalizer w jednej pigułce (eqL..eqR)
     }
 
     private Boolean topCut;
@@ -413,18 +414,28 @@ public class IslandView extends View {
         // z czasem:  [okładka][equalizer] (aparat) [czas]
         // bez czasu: [okładka] (aparat) [equalizer]
         int cw = Math.round(tagH(h));
-        int ig = Math.round(d(4));
-        boolean eqLeft = eq && time;
-        int lw = cw + (eqLeft ? ig + ew : 0);
+        if (eq && time) {
+            // [okładka + equalizer] (aparat) [czas] – dwie pigułki tej samej szerokości
+            int in = Math.round(ds(2));
+            int cd = cw - 2 * in;
+            int eqw = Math.round(4 * ds(3.5f) + 3 * ds(2.5f));
+            int pw = in + cd + Math.round(ds(7)) + eqw + Math.round(ds(10));
+            int side = Math.max(pw, tw);
+            int half = core + side + Math.round(d(2));
+            L.width = 2 * half;
+            L.camX = half;
+            L.combo = true;
+            L.eqR = half - core; L.eqL = L.eqR - side;
+            L.coverL = L.eqL + in; L.coverR = L.coverL + cd;
+            L.timeL = half + core; L.timeR = L.timeL + side;
+            return L;
+        }
+        // [okładka] (aparat) [czas albo equalizer]
         int rw = time ? tw : (eq ? ew : 0);
-        if (time) rw = tw = Math.max(tw, lw);     // czas tak szeroki jak lewa strona – symetrycznie
-        int side = Math.max(lw, rw);
-        int half = core + side + Math.round(d(2));
+        int half = core + Math.max(cw, rw) + Math.round(d(2));
         L.width = 2 * half;
         L.camX = half;
-        int x = half - core;
-        if (eqLeft) { L.eqR = x; L.eqL = x - ew; x = L.eqL - ig; }
-        L.coverR = x; L.coverL = x - cw;
+        L.coverR = half - core; L.coverL = L.coverR - cw;
         if (time) { L.timeL = half + core; L.timeR = L.timeL + tw; }
         else if (eq) { L.eqL = half + core; L.eqR = L.eqL + ew; }
         return L;
@@ -462,9 +473,13 @@ public class IslandView extends View {
             rf.set(L.eqL, cy - th / 2, L.eqR, cy + th / 2);
             c.drawRoundRect(rf, tr, tr, fp);
             float eqw = 4 * ds(3.5f) + 3 * ds(2.5f);
-            drawEq(c, (L.eqL + L.eqR - eqw) / 2f, cy, th - ds(10));
+            float a = L.combo ? L.coverR : L.eqL, b = L.eqR;
+            drawEq(c, (a + b - eqw) / 2f, cy, th - ds(10));
         }
-        if (L.coverL >= 0) {
+        if (L.combo) {
+            float r = (L.coverR - L.coverL) / 2f;
+            drawCoverCircle(c, L.coverL + r, cy, r);
+        } else if (L.coverL >= 0) {
             float r = (L.coverR - L.coverL) / 2f;
             float ccx = (L.coverL + L.coverR) / 2f;
             fp.setColor(pal.tagBg);

@@ -20,7 +20,7 @@ TakeTheRedPill is the modern sister of [TakeTheBluePill](https://github.com/nyor
 
 ## Features
 
-- **Collapsed island**: a progress ring around the camera that fills as the track plays, with the cover art, an equalizer tag (bars, wave or dots) and a bold remaining-time tag, laid out symmetrically. With the time turned off, the cover sits on one side and the equalizer on the other. On phones without a camera cut-out, the cover sits inside the ring.
+- **Collapsed island**: a progress ring around the camera that fills as the track plays, with the cover art and equalizer (bars, wave or dots) in one pill and a bold remaining-time pill of the same width on the other side. With the time turned off, the cover sits on one side and the equalizer on the other. On phones without a camera cut-out, the cover sits inside the ring.
 - **Expanded island**, two sizes:
   - **Compact** (default): small cover with the title next to it, elapsed and remaining time on both sides of the progress bar, keys below.
   - **Large**: big cover in the corner, title next to it, big elapsed time, progress bar and keys.
