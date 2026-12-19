@@ -15,7 +15,7 @@ TakeTheRedPill is the modern sister of [TakeTheBluePill](https://github.com/nyor
 </p>
 
 <p align="center">
-  <img src="screenshots/settings.png" width="720" alt="Setup and settings, light and dark">
+  <img src="screenshots/settings-en.png" width="720" alt="Setup and settings, light and dark">
 </p>
 
 ## Features
