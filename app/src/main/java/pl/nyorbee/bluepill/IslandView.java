@@ -489,7 +489,8 @@ public class IslandView extends View {
         // pierścień zawsze odcina się od tła: na pastylce od jej koloru, osobno od czarnego paska stanu
         int under = L.join ? pal.tagBg : (cam ? 0xFF000000 : pal.tagBg);
         int ringCol = ringOn(L.join ? pal.eq : pal.ring, under);
-        int ringTrack = (ringCol & 0x00FFFFFF) | 0x40000000;
+        // ślad pierścienia: na jasnym tle mocniejszy, żeby szary nie znikał na białym
+        int ringTrack = (ringCol & 0x00FFFFFF) | (lum(under) > 0.4 ? 0x80000000 : 0x55000000);
         sp.setStrokeWidth(ringStroke());
         sp.setColor(ringTrack);
         c.drawCircle(cx, cy, L.ringR, sp);
@@ -501,9 +502,12 @@ public class IslandView extends View {
             sp.setColor(ringTrack);
             c.drawCircle(cx, cy, L.ringR, sp);
         } else {
-            // czarne kółko pod aparatem, żeby szczelina między aparatem a pierścieniem była równa
-            fp.setColor(0xFF000000);
-            c.drawCircle(cx, cy, L.ringR - ringStroke() / 2, fp);
+            // osobno: czarne kółko pod aparatem, żeby szczelina między aparatem a pierścieniem była równa;
+            // w pastylce szczelina ma jej kolor – ciemny pierścień nie zlewa się wtedy z czarnym aparatem
+            if (!L.join) {
+                fp.setColor(0xFF000000);
+                c.drawCircle(cx, cy, L.ringR - ringStroke() / 2, fp);
+            }
         }
         sp.setColor(ringCol);
         rf.set(cx - L.ringR, cy - L.ringR, cx + L.ringR, cy + L.ringR);
