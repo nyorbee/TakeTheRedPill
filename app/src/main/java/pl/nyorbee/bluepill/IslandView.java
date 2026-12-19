@@ -406,8 +406,8 @@ public class IslandView extends View {
         CLayout L = new CLayout();
         L.ringR = ringR;
         L.join = Cfg.b(ctx, Cfg.COL_JOIN);
-        // jedna pastylka jest tak wysoka jak pierścień, żeby obejmowała go gładko
-        L.th = L.join ? Math.min(h, Math.max(tagH(h), 2 * ringR + ringStroke() + d(5))) : tagH(h);
+        // pastylka ma wysokość tagów, a pierścień przy aparacie wystaje lekko ponad jej obrys
+        L.th = tagH(h);
         if (!cam) {
             // okładka jest w środku pierścienia: equalizer po lewej, czas po prawej
             int half = Math.max(core + ew, core + tw) + Math.round(d(2));
@@ -485,6 +485,8 @@ public class IslandView extends View {
             fp.setColor(pal.tagBg);
             rf.set(L.pillL, cy - th / 2, L.pillR, cy + th / 2);
             c.drawRoundRect(rf, tr, tr, fp);
+            // wybrzuszenie wokół pierścienia w kolorze pastylki
+            c.drawCircle(cx, cy, Math.min(h / 2f, L.ringR + ringStroke() / 2 + d(2.5f)), fp);
         }
         // pierścień zawsze odcina się od tła: na pastylce od jej koloru, osobno od czarnego paska stanu
         int under = L.join ? pal.tagBg : (cam ? 0xFF000000 : pal.tagBg);
