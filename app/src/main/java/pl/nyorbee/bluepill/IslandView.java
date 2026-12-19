@@ -90,6 +90,7 @@ public class IslandView extends View {
     // equalizer
     private final float[] viz = new float[6];
     private final float[] vizT = new float[6];
+    private final float[] peak = new float[4];
     private float phase;
 
     // klawisze i pasek
@@ -547,6 +548,77 @@ public class IslandView extends View {
                     c.drawCircle(x, y, bw / 2, fp);
                 }
             }
+        } else if (style == 3) {
+            // Lustro: słupki rosną od środka w górę i w dół
+            for (int i = 0; i < 4; i++) {
+                float x = left + i * (bw + gap);
+                float bh = playing ? Math.max(bw, viz[i] * maxH) : bw;
+                rf.set(x, cy - bh / 2, x + bw, cy + bh / 2);
+                c.drawRoundRect(rf, bw / 2, bw / 2, fp);
+            }
+        } else if (style == 4) {
+            // Kapsle: przygaszone słupki i jasny szczyt, który opada wolniej
+            float capH = ds(2.2f), room = maxH - capH - ds(1.5f);
+            for (int i = 0; i < 4; i++) {
+                float x = left + i * (bw + gap);
+                float bh = playing ? Math.max(bw, viz[i] * room) : bw;
+                fp.setColor(dim(pal.eq));
+                rf.set(x, cy + maxH / 2 - bh, x + bw, cy + maxH / 2);
+                c.drawRoundRect(rf, bw / 2, bw / 2, fp);
+                float pk = playing ? Math.max(viz[i], peak[i]) * room : bw;
+                float top = cy + maxH / 2 - Math.max(bh, pk) - ds(1.5f) - capH;
+                fp.setColor(pal.eq);
+                rf.set(x, top, x + bw, top + capH);
+                c.drawRoundRect(rf, capH / 2, capH / 2, fp);
+            }
+        } else if (style == 5) {
+            // Oscyloskop: gęsta, drgająca linia sygnału, wygaszona na brzegach
+            float w = 4 * bw + 3 * gap;
+            sp.setStrokeWidth(d(1.3f));
+            sp.setColor(pal.eq);
+            path.reset();
+            for (int i = 0; i <= 40; i++) {
+                float t = i / 40f;
+                float env = (float) Math.sin(t * Math.PI);
+                float a = playing ? env * (float) Math.sin(t * Math.PI * 8 + phase * 1.6f) * (0.35f + 0.65f * viz[i % 6]) : 0;
+                float x = left + w * t, y = cy + a * maxH / 2f;
+                if (i == 0) path.moveTo(x, y);
+                else path.lineTo(x, y);
+            }
+            c.drawPath(path, sp);
+        } else if (style == 6) {
+            // Kreski: siedem cienkich kresek od środka
+            float w = 4 * bw + 3 * gap, lw = ds(1.8f), lg = (w - 7 * lw) / 6;
+            for (int i = 0; i < 7; i++) {
+                float x = left + i * (lw + lg);
+                float v = (viz[i % 6] + viz[(i + 2) % 6]) / 2f;
+                float bh = playing ? Math.max(lw, v * maxH) : lw;
+                rf.set(x, cy - bh / 2, x + lw, cy + bh / 2);
+                c.drawRoundRect(rf, lw / 2, lw / 2, fp);
+            }
+        } else if (style == 7) {
+            // Puls: trzy koła pulsujące w rytm muzyki
+            float w = 4 * bw + 3 * gap, cx = left + w / 2;
+            float v = playing ? (viz[0] + viz[1] + viz[2] + viz[3]) / 4f : 0.3f;
+            float r = maxH / 2;
+            fp.setColor(dim(dim(pal.eq)));
+            c.drawCircle(cx, cy, r * (0.70f + 0.30f * v), fp);
+            fp.setColor(dim(pal.eq));
+            c.drawCircle(cx, cy, r * (0.45f + 0.25f * v), fp);
+            fp.setColor(pal.eq);
+            c.drawCircle(cx, cy, r * 0.30f, fp);
+        } else if (style == 8) {
+            // Schody: słupki z czterech klocków, jak diody korektora
+            float sg = ds(1.2f), sh = (maxH - 3 * sg) / 4;
+            for (int i = 0; i < 4; i++) {
+                float x = left + i * (bw + gap);
+                int n = playing ? Math.max(1, Math.round(viz[i] * 4)) : 1;
+                for (int k = 0; k < n; k++) {
+                    float y1 = cy + maxH / 2 - k * (sh + sg);
+                    rf.set(x, y1 - sh, x + bw, y1);
+                    c.drawRoundRect(rf, ds(0.8f), ds(0.8f), fp);
+                }
+            }
         } else {
             for (int i = 0; i < 4; i++) {
                 float x = left + i * (bw + gap);
@@ -555,6 +627,12 @@ public class IslandView extends View {
                 c.drawRoundRect(rf, bw / 2, bw / 2, fp);
             }
         }
+        fp.setColor(pal.eq);
+    }
+
+    /** Kolor przygaszony o połowę (przezroczystość) – do drugiego planu equalizera. */
+    private static int dim(int c) {
+        return (c & 0x00FFFFFF) | ((((c >>> 24) * 45) / 100) << 24);
     }
 
     // ---------- rozwinięta ----------
@@ -884,6 +962,8 @@ public class IslandView extends View {
                     if (rnd.nextFloat() < 0.4f) vizT[i] = 0.2f + rnd.nextFloat() * 0.8f;
                     viz[i] += (vizT[i] - viz[i]) * 0.45f;
                 }
+                // szczyty opadają wolniej niż słupki (styl „Kapsle”)
+                for (int i = 0; i < peak.length; i++) peak[i] = Math.max(viz[i], peak[i] - 0.035f);
                 next = 60;
             } else {
                 next = 250;
