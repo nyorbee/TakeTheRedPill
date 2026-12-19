@@ -1,6 +1,6 @@
 # TakeTheRedPill
 
-A **Dynamic Island for Android with a clean, modern look**. When something is playing (a podcast, music, an audiobook), a thin progress ring appears around the front camera, with a small equalizer on one side and the time left on the other. Tap it to expand: cover art, title, a progress bar and big keys for previous / rewind / play / forward / next. When nothing is playing, the island disappears.
+A **Dynamic Island for Android with a clean, modern look**. When something is playing (a podcast, music, an audiobook), a thin progress ring appears around the front camera, with the cover art and a small equalizer on one side and the time left on the other. Tap it to expand: cover art, title, a progress bar and big keys for previous / rewind / play / forward / next. When nothing is playing, the island disappears.
 
 TakeTheRedPill is the modern sister of [TakeTheBluePill](https://github.com/nyorbee/TakeTheBluePill), which does the same in the style of DOS. Both apps share the same code and features; only the look is different.
 
@@ -20,7 +20,7 @@ TakeTheRedPill is the modern sister of [TakeTheBluePill](https://github.com/nyor
 
 ## Features
 
-- **Collapsed island**: a progress ring around the camera that fills as the track plays, with an equalizer tag (bars, wave or dots) and a remaining-time tag. On phones without a camera cut-out, a small cover sits inside the ring.
+- **Collapsed island**: a progress ring around the camera that fills as the track plays, with the cover art, an equalizer tag (bars, wave or dots) and a bold remaining-time tag, laid out symmetrically. With the time turned off, the cover sits on one side and the equalizer on the other. On phones without a camera cut-out, the cover sits inside the ring.
 - **Expanded island**, two sizes:
   - **Compact** (default): small cover with the title next to it, elapsed and remaining time on both sides of the progress bar, keys below.
   - **Large**: big cover in the corner, title next to it, big elapsed time, progress bar and keys.
