@@ -719,7 +719,7 @@ public class IslandView extends View {
             ttp.setColor(pal.tx);
             titleLayout = StaticLayout.Builder.obtain(title, 0, title.length(), ttp, Math.max(1, (int) avail))
                     .setMaxLines(Math.max(1, maxLines)).setEllipsize(TextUtils.TruncateAt.END)
-                    .setLineSpacing(0, 1.05f).setIncludePad(false).build();
+                    .setLineSpacing(0, 0.95f).setIncludePad(false).build();
         }
         return titleLayout;
     }
@@ -752,57 +752,69 @@ public class IslandView extends View {
         rf.inset(ds(0.75f), ds(0.75f));
         c.drawRoundRect(rf, cr, cr, sp);
 
-        // tytuł (do 2 linii), pod nim wykonawca i przygaszona nazwa aplikacji
+        // prawa kolumna: tytuł, pod nim wykonawca i pogrubiony czas „zostało”, na dole mały czas „minęło”
+        // i gruby pasek. Cały blok stoi na środku wysokości okładki, więc przy krótkim tytule nie ma dziury.
         float tx = pad + cov + ds(14), right = w - pad, tAvail = right - tx;
-        StaticLayout tl = titleFor(titleText(), tAvail, ds(20), 2);
-        c.save();
-        c.translate(tx, top + ds(1));
-        tl.draw(c);
-        c.restore();
-        String artist = info.sub, app = "";
-        int dot = info.sub.lastIndexOf(" \u00B7 ");
-        if (dot >= 0) { artist = info.sub.substring(0, dot); app = info.sub.substring(dot + 3); }
-        tp.setTypeface(f600);
-        tp.setTextSize(ds(12.5f));
-        String appTxt = app.isEmpty() ? "" : "  \u00B7  " + app;
-        float appW = Math.min(tp.measureText(appTxt), tAvail * 0.45f);
-        tp.setTextSize(ds(15.5f));
-        tp.setColor(pal.mu);
-        Paint.FontMetrics am = tp.getFontMetrics();
-        float ab = top + ds(1) + tl.getHeight() + ds(3) - am.ascent;
-        String a = TextUtils.ellipsize(artist, tp, tAvail - appW, TextUtils.TruncateAt.END).toString();
-        c.drawText(a, tx, ab, tp);
-        if (!appTxt.isEmpty()) {
-            float aw = tp.measureText(a);
-            tp.setTextSize(ds(12.5f));
-            tp.setColor((pal.tx & 0x00FFFFFF) | 0x78000000);
-            c.drawText(TextUtils.ellipsize(appTxt, tp, tAvail - aw, TextUtils.TruncateAt.END).toString(), tx + aw, ab, tp);
-        }
-
-        // przy dolnej krawędzi okładki: czas | pasek | pozostało
         long dur = info.durationMs, pos = info.position();
         if (seeking && seekFrac >= 0 && dur > 0) pos = (long) (seekFrac * dur);
-        float cy = top + cov - ds(8);
-        tp.setTypeface(f700);
+        float bh = ds(7);
+
+        tp.setTypeface(f600);
         tp.setTextSize(ds(14.5f));
-        tp.setColor(pal.tx);
-        Paint.FontMetrics fm = tp.getFontMetrics();
-        float base = cy - (fm.ascent + fm.descent) / 2;
-        String now = fmt(pos);
+        Paint.FontMetrics am = tp.getFontMetrics();
+        float below = ds(3) - am.ascent + ds(11) + am.descent + ds(6.5f);   // od dołu tytułu do dołu kropki paska
+        float room = cov - below - ds(1);
+
+        // tytuł: krótki w jednej linii dostaje 24 sp; inaczej 2 linie po 20 / 18 / 16,5 sp, w ostateczności 1 linia
+        StaticLayout tl = titleFor(titleText(), tAvail, ds(24), 1);
+        if (tl.getEllipsisCount(0) > 0 || tl.getHeight() > room) {
+            tl = titleFor(titleText(), tAvail, ds(20), 2);
+            if (tl.getHeight() > room) tl = titleFor(titleText(), tAvail, ds(18), 2);
+            if (tl.getHeight() > room) tl = titleFor(titleText(), tAvail, ds(16.5f), 2);
+            if (tl.getHeight() > room) tl = titleFor(titleText(), tAvail, ds(18), 1);
+        }
+        float block = tl.getHeight() + below;
+        float ty = top + Math.max(0, (cov - block) / 2);
+        c.save();
+        c.translate(tx, ty);
+        tl.draw(c);
+        c.restore();
+
+        float rowBase = ty + tl.getHeight() + ds(3) - am.ascent;
+        float barMid = rowBase + am.descent + ds(11);
+
+        // czas „zostało”, pogrubiony, po prawej
         String rem = dur > 0 ? "\u2212" + fmt((long) (Math.max(0, dur - pos) / (info.speed > 0 ? info.speed : 1f))) : "--:--";
         if (dur > 0 && Math.abs(info.speed - 1f) > 0.01f) rem = speedLabel(info.speed) + " " + rem;
-        c.drawText(now, tx, base, tp);
+        tp.setTypeface(f700);
+        tp.setTextSize(ds(15.5f));
+        tp.setColor(pal.tx);
         tp.setTextAlign(Paint.Align.RIGHT);
-        c.drawText(rem, right, base, tp);
+        c.drawText(rem, right, rowBase, tp);
+        float used = tp.measureText(rem) + ds(12);
         tp.setTextAlign(Paint.Align.LEFT);
+
+        // wykonawca (bez nazwy aplikacji)
+        String artist = info.sub;
+        int dot = info.sub.lastIndexOf(" \u00B7 ");
+        if (dot >= 0) artist = info.sub.substring(0, dot);
+        tp.setTypeface(f600);
+        tp.setTextSize(ds(14.5f));
+        tp.setColor(pal.mu);
+        c.drawText(TextUtils.ellipsize(artist, tp, Math.max(0, tAvail - used), TextUtils.TruncateAt.END).toString(), tx, rowBase, tp);
+
+        // mały czas „minęło” i pasek
+        String now = fmt(pos);
+        tp.setTextSize(ds(12.5f));
+        tp.setColor((pal.tx & 0x00FFFFFF) | 0xAA000000);
+        Paint.FontMetrics nm = tp.getFontMetrics();
+        c.drawText(now, tx, barMid - (nm.ascent + nm.descent) / 2, tp);
         float bl = tx + tp.measureText(now.length() > 5 ? now : "00:00") + ds(8);
-        float br = right - tp.measureText(rem) - ds(8);
-        float bh = ds(5);
-        drawBar(c, bl, br, cy - bh / 2, bh, dur, pos);
-        if (!seeking && br > bl) {
+        drawBar(c, bl, right, barMid - bh / 2, bh, dur, pos);
+        if (!seeking) {
             float frac = dur > 0 ? Math.max(0f, Math.min(1f, pos / (float) dur)) : 0;
             fp.setColor(pal.played);
-            c.drawCircle(bl + (br - bl) * frac, cy, ds(6), fp);
+            c.drawCircle(bl + (right - bl) * frac, barMid, ds(6.5f), fp);
         }
 
         drawKeys(c, w, pad, cKeysTop(), cKeyH());
