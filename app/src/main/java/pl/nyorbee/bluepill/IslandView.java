@@ -869,6 +869,13 @@ public class IslandView extends View {
 
     private void drawLarge(Canvas c, int w) {
         int cov = coverSide(w);
+        if (Cfg.b(getContext(), Cfg.EXP_BLUR)) drawBlurBackdrop(c, w, expandedHeight());
+
+        // okładka w rogu: cień w stronę tła i cienka linia na krawędziach, żeby się nie zlewała
+        rf.set(0, 0, cov, cov);
+        shp.setColor(pal.bg);
+        shp.setShadowLayer(ds(6), ds(1.5f), ds(2.5f), 0x78000000);
+        c.drawRect(rf, shp);
         if (!drawCover(c, 0, 0, cov)) {
             fp.setColor(pal.key);
             c.drawRect(0, 0, cov, cov, fp);
@@ -879,52 +886,76 @@ public class IslandView extends View {
             c.drawText("\u266B", cov / 2f, cov * 0.64f, tp);
             tp.setTextAlign(Paint.Align.LEFT);
         }
+        sp.setStrokeWidth(ds(1.5f));
+        sp.setColor((pal.tx & 0x00FFFFFF) | 0x3C000000);
+        c.drawLine(cov, 0, cov, cov, sp);
+        c.drawLine(0, cov, cov, cov, sp);
 
-        // tytuł i podtytuł obok okładki
+        // tytuł i wykonawca razem, wyśrodkowane obok okładki
         float pad = ds(16);
         float tx = cov + pad, tAvail = w - tx - pad;
-        float ty = Math.max(ds(14), camInset());
-        StaticLayout titleLayout = titleFor(titleText(), tAvail, ds(21),
-                Math.max(1, (int) ((cov - ty - ds(26)) / (ds(21) * 1.15f))));
+        float top = Math.max(ds(14), camInset()), bottom = cov - ds(10);
+        tp.setTypeface(f600);
+        tp.setTextSize(ds(15f));
+        Paint.FontMetrics am = tp.getFontMetrics();
+        float artH = am.descent - am.ascent;
+        float room = bottom - top - ds(4) - artH;
+        StaticLayout tl = titleFor(titleText(), tAvail, ds(24), 1);
+        if (tl.getEllipsisCount(0) > 0 || tl.getHeight() > room) {
+            tl = null;
+            for (float sz : new float[]{21, 19, 17}) {
+                StaticLayout t = titleFor(titleText(), tAvail, ds(sz), 1);
+                int n = Math.max(1, (int) (room / (t.getHeight())));
+                t = titleFor(titleText(), tAvail, ds(sz), n);
+                tl = t;
+                if (t.getEllipsisCount(t.getLineCount() - 1) == 0 && t.getHeight() <= room) break;
+            }
+        }
+        float block = tl.getHeight() + ds(4) + artH;
+        float ty = top + Math.max(0, (bottom - top - block) / 2);
         c.save();
         c.translate(tx, ty);
-        titleLayout.draw(c);
+        tl.draw(c);
         c.restore();
+        String artist = info.sub;
+        int dot = info.sub.lastIndexOf(" \u00B7 ");
+        if (dot >= 0) artist = info.sub.substring(0, dot);
         tp.setTypeface(f600);
-        tp.setTextSize(ds(13.5f));
+        tp.setTextSize(ds(15f));
         tp.setColor(pal.mu);
-        String sub = TextUtils.ellipsize(info.sub, tp, tAvail, TextUtils.TruncateAt.END).toString();
-        c.drawText(sub, tx, cov - ds(14), tp);
+        c.drawText(TextUtils.ellipsize(artist, tp, tAvail, TextUtils.TruncateAt.END).toString(),
+                tx, ty + tl.getHeight() + ds(4) - am.ascent, tp);
 
-        // duży czas
+        // czasy jak w kompaktowej: mały „minęło z całości” po lewej, duży pogrubiony „zostało” po prawej
         long dur = info.durationMs, pos = info.position();
         if (seeking && seekFrac >= 0 && dur > 0) pos = (long) (seekFrac * dur);
-        float tl = pad, ttop = timeTop(cov);
-        tp.setTypeface(f700);
-        tp.setTextSize(ds(34));
-        tp.setLetterSpacing(-0.03f);
-        tp.setColor(pal.tx);
-        String now = fmt(pos);
-        float base = ttop + ds(32);
-        c.drawText(now, tl, base, tp);
-        float nw = tp.measureText(now);
-        tp.setLetterSpacing(0);
-        tp.setTypeface(f600);
-        tp.setTextSize(ds(13.5f));
-        tp.setColor(pal.mu);
-        String total = dur > 0 ? (lang() ? "z " : "of ") + fmt(dur) : "";
-        c.drawText(total, tl + nw + ds(8), base, tp);
+        float base = timeTop(cov) + ds(32);
         if (dur > 0) {
             long remMs = (long) (Math.max(0, dur - pos) / (info.speed > 0 ? info.speed : 1f));
-            String rem = "\u2212" + fmt(remMs);
-            if (Math.abs(info.speed - 1f) > 0.01f) rem = speedLabel(info.speed) + "   " + rem;
+            tp.setTypeface(f700);
+            tp.setTextSize(ds(34));
+            tp.setLetterSpacing(-0.03f);
+            tp.setColor(pal.tx);
             tp.setTextAlign(Paint.Align.RIGHT);
-            c.drawText(rem, w - pad, base, tp);
+            c.drawText("\u2212" + fmt(remMs), w - pad, base, tp);
             tp.setTextAlign(Paint.Align.LEFT);
+            tp.setLetterSpacing(0);
         }
+        String small = fmt(pos) + (dur > 0 ? "  " + (lang() ? "z " : "of ") + fmt(dur) : "");
+        if (dur > 0 && Math.abs(info.speed - 1f) > 0.01f) small += "  \u00B7  " + speedLabel(info.speed);
+        tp.setTypeface(f600);
+        tp.setTextSize(ds(14f));
+        tp.setColor((pal.tx & 0x00FFFFFF) | 0xAA000000);
+        c.drawText(small, pad, base, tp);
 
-        // pasek postępu
-        drawBar(c, pad, w - pad, barY(cov), ds(5), dur, pos);
+        // gruby pasek z kropką
+        float bh = ds(7), bt = barY(cov) - ds(1);
+        drawBar(c, pad, w - pad, bt, bh, dur, pos);
+        if (!seeking) {
+            float frac = dur > 0 ? Math.max(0f, Math.min(1f, pos / (float) dur)) : 0;
+            fp.setColor(pal.played);
+            c.drawCircle(pad + (w - 2 * pad) * frac, bt + bh / 2, ds(6.5f), fp);
+        }
 
         drawKeys(c, w, pad, keysTop(cov), keyH());
     }
