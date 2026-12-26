@@ -6,10 +6,12 @@ import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.text.Layout;
@@ -76,6 +78,10 @@ public class IslandView extends View {
     private final Paint sp = new Paint(Paint.ANTI_ALIAS_FLAG);       // linie (pierścień, fala)
     private final TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Paint cp = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+    private final Paint shp = new Paint(Paint.ANTI_ALIAS_FLAG);      // cień pod okładką
+    private final Paint bp = new Paint(Paint.FILTER_BITMAP_FLAG);       // rozmyte tło
+    private final Paint gp = new Paint();                                // przejście do koloru tła
+    private Bitmap blurSrc, blurBmp;
     private final Path path = new Path();
     private final RectF rf = new RectF();
 
@@ -229,7 +235,8 @@ public class IslandView extends View {
 
     // kompaktowa: mała okładka z tytułem obok, czasy po bokach paska, klawisze
     private float cPad() { return ds(14); }
-    private float cCover() { return ds(64); }
+    /** Okładka kompaktowej sięga od góry treści do rzędu przycisków (pasek jest obok niej). */
+    private float cCover() { return cKeysTop() - ds(12) - cTop(); }
     /** Góra treści kompaktowej: pod aparatem, gdy wyspa leży na nim (aparat nie zasłania tytułu). */
     private float cTop() { return Math.max(cPad(), camInset()); }
     private float cRowY() { return cTop() + cCover() + ds(20); }       // środek wiersza z paskiem
@@ -241,7 +248,7 @@ public class IslandView extends View {
         float ch = Cfg.dp(getContext(), Cfg.i(getContext(), Cfg.CH));
         return ch / 2 + cameraHalf((int) ch) + d(5);
     }
-    private float cKeysTop() { return cRowY() + ds(18); }
+    private float cKeysTop() { return cTop() + ds(64 + 20 + 18); }   // wysokość okna jak dawniej
     private float cKeyH() { return ds(38); }
 
     int expandedHeight() {
@@ -723,51 +730,112 @@ public class IslandView extends View {
 
     private void drawCompact(Canvas c, int w) {
         float pad = cPad(), cov = cCover(), top = cTop();
+        if (Cfg.b(getContext(), Cfg.EXP_BLUR)) drawBlurBackdrop(c, w, expandedHeight());
+
+        // okładka z cieniem i cienką obwódką – nie zlewa się z tłem ani na jasnym, ani na ciemnym
+        float cr = ds(14);
+        rf.set(pad, top, pad + cov, top + cov);
+        shp.setColor(pal.bg);
+        shp.setShadowLayer(ds(6), 0, ds(2.5f), 0x73000000);
+        c.drawRoundRect(rf, cr, cr, shp);
         c.save();
         path.reset();
-        rf.set(pad, top, pad + cov, top + cov);
-        path.addRoundRect(rf, ds(10), ds(10), Path.Direction.CW);
+        path.addRoundRect(rf, cr, cr, Path.Direction.CW);
         c.clipPath(path);
         if (!drawCover(c, Math.round(pad), Math.round(top), Math.round(cov))) {
             fp.setColor(pal.key);
             c.drawRect(rf, fp);
         }
         c.restore();
-        float tx = pad + cov + ds(12), tAvail = w - tx - pad;
-        float tsize = ds(17);
-        int lines = Math.max(1, (int) ((cov - ds(22)) / (tsize * 1.12f)));
-        StaticLayout tl = titleFor(titleText(), tAvail, tsize, lines);
+        sp.setStrokeWidth(ds(1.5f));
+        sp.setColor((pal.tx & 0x00FFFFFF) | 0x3C000000);
+        rf.inset(ds(0.75f), ds(0.75f));
+        c.drawRoundRect(rf, cr, cr, sp);
+
+        // tytuł (do 2 linii), pod nim wykonawca i przygaszona nazwa aplikacji
+        float tx = pad + cov + ds(14), right = w - pad, tAvail = right - tx;
+        StaticLayout tl = titleFor(titleText(), tAvail, ds(20), 2);
         c.save();
-        c.translate(tx, top + ds(2));
+        c.translate(tx, top + ds(1));
         tl.draw(c);
         c.restore();
+        String artist = info.sub, app = "";
+        int dot = info.sub.lastIndexOf(" \u00B7 ");
+        if (dot >= 0) { artist = info.sub.substring(0, dot); app = info.sub.substring(dot + 3); }
         tp.setTypeface(f600);
-        tp.setTextSize(ds(13));
+        tp.setTextSize(ds(12.5f));
+        String appTxt = app.isEmpty() ? "" : "  \u00B7  " + app;
+        float appW = Math.min(tp.measureText(appTxt), tAvail * 0.45f);
+        tp.setTextSize(ds(15.5f));
         tp.setColor(pal.mu);
-        c.drawText(TextUtils.ellipsize(info.sub, tp, tAvail, TextUtils.TruncateAt.END).toString(), tx, top + cov - ds(4), tp);
+        Paint.FontMetrics am = tp.getFontMetrics();
+        float ab = top + ds(1) + tl.getHeight() + ds(3) - am.ascent;
+        String a = TextUtils.ellipsize(artist, tp, tAvail - appW, TextUtils.TruncateAt.END).toString();
+        c.drawText(a, tx, ab, tp);
+        if (!appTxt.isEmpty()) {
+            float aw = tp.measureText(a);
+            tp.setTextSize(ds(12.5f));
+            tp.setColor((pal.tx & 0x00FFFFFF) | 0x78000000);
+            c.drawText(TextUtils.ellipsize(appTxt, tp, tAvail - aw, TextUtils.TruncateAt.END).toString(), tx + aw, ab, tp);
+        }
 
-        // wiersz: czas | pasek | pozostało
+        // przy dolnej krawędzi okładki: czas | pasek | pozostało
         long dur = info.durationMs, pos = info.position();
         if (seeking && seekFrac >= 0 && dur > 0) pos = (long) (seekFrac * dur);
-        float cy = cRowY();
+        float cy = top + cov - ds(8);
         tp.setTypeface(f700);
-        tp.setTextSize(ds(15.5f));
+        tp.setTextSize(ds(14.5f));
         tp.setColor(pal.tx);
         Paint.FontMetrics fm = tp.getFontMetrics();
         float base = cy - (fm.ascent + fm.descent) / 2;
         String now = fmt(pos);
         String rem = dur > 0 ? "\u2212" + fmt((long) (Math.max(0, dur - pos) / (info.speed > 0 ? info.speed : 1f))) : "--:--";
-        if (dur > 0 && Math.abs(info.speed - 1f) > 0.01f) rem = speedLabel(info.speed) + "  " + rem;
-        c.drawText(now, pad, base, tp);
+        if (dur > 0 && Math.abs(info.speed - 1f) > 0.01f) rem = speedLabel(info.speed) + " " + rem;
+        c.drawText(now, tx, base, tp);
         tp.setTextAlign(Paint.Align.RIGHT);
-        c.drawText(rem, w - pad, base, tp);
+        c.drawText(rem, right, base, tp);
         tp.setTextAlign(Paint.Align.LEFT);
-        float bl = pad + tp.measureText("00:00:0".substring(0, Math.max(4, now.length()))) + ds(10);
-        float br = w - pad - tp.measureText(rem) - ds(10);
-        float bh = ds(4);
+        float bl = tx + tp.measureText(now.length() > 5 ? now : "00:00") + ds(8);
+        float br = right - tp.measureText(rem) - ds(8);
+        float bh = ds(5);
         drawBar(c, bl, br, cy - bh / 2, bh, dur, pos);
+        if (!seeking && br > bl) {
+            float frac = dur > 0 ? Math.max(0f, Math.min(1f, pos / (float) dur)) : 0;
+            fp.setColor(pal.played);
+            c.drawCircle(bl + (br - bl) * frac, cy, ds(6), fp);
+        }
 
         drawKeys(c, w, pad, cKeysTop(), cKeyH());
+    }
+
+    /** Rozmyta okładka w tle: wyraźna przy okładce, w prawo przechodzi w kolor tła. */
+    private void drawBlurBackdrop(Canvas c, int w, int h) {
+        if (info == null || info.cover == null) return;
+        if (blurSrc != info.cover || blurBmp == null) {
+            blurSrc = info.cover;
+            try {
+                Bitmap b = info.cover;
+                int m = Math.min(b.getWidth(), b.getHeight());
+                Bitmap sq = Bitmap.createBitmap(b, (b.getWidth() - m) / 2, (b.getHeight() - m) / 2, m, m);
+                Bitmap tiny = Bitmap.createScaledBitmap(sq, 10, 10, true);
+                Bitmap mid = Bitmap.createScaledBitmap(tiny, 40, 40, true);
+                blurBmp = Bitmap.createScaledBitmap(mid, 160, 160, true);
+            } catch (Exception e) {
+                blurBmp = null;
+                return;
+            }
+        }
+        // kadr środka okładki rozciągnięty na całe okno, 45% krycia
+        int bw = blurBmp.getWidth(), bh = blurBmp.getHeight();
+        float ar = w / (float) h;
+        int sh = Math.round(bw / ar);
+        Rect src = sh <= bh ? new Rect(0, (bh - sh) / 2, bw, (bh - sh) / 2 + sh) : new Rect(0, 0, bw, bh);
+        bp.setAlpha(115);
+        c.drawBitmap(blurBmp, src, new Rect(0, 0, w, h), bp);
+        // w prawo coraz bardziej zwykłe tło
+        gp.setShader(new LinearGradient(0, 0, w * 0.8f, 0, pal.bg & 0x00FFFFFF, pal.bg, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, w, h, gp);
+        gp.setShader(null);
     }
 
     private void drawBar(Canvas c, float l, float r, float top, float bh, long dur, long pos) {
