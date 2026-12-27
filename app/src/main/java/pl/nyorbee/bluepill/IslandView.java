@@ -63,8 +63,22 @@ public class IslandView extends View {
         p.bg = t.bg; p.tx = t.title; p.mu = t.sub; p.track = t.dim; p.played = t.accent;
         p.key = mix(t.bg, t.title, lum(t.bg) < 0.18 ? 0.12f : 0.08f); p.keyTx = t.title;
         p.play = t.btnFace; p.playTx = t.btnText;
-        p.ring = t.accent; p.tagBg = t.bg; p.tagTx = t.title; p.eq = t.accent;
+        p.ring = t.accent; p.tagBg = liftDark(t.bg, t.accent); p.tagTx = t.title; p.eq = t.accent;
         return p;
+    }
+
+    /**
+     * Zwinięta pastylka przy ciemnej okładce: prawie czarny kolor zlewa się z ciemną tapetą
+     * i z samą okładką, więc podnosimy go do minimalnej jasności, w odcieniu koloru okładki.
+     */
+    private static int liftDark(int bg, int accent) {
+        float[] b = new float[3], a = new float[3];
+        Color.colorToHSV(bg, b);
+        if (b[2] >= 0.20f) return bg;
+        Color.colorToHSV(accent, a);
+        a[1] = Math.min(a[1], 0.45f);
+        a[2] = 0.20f;
+        return Color.HSVToColor(a);
     }
 
     private Pal pal = dark();
@@ -735,8 +749,7 @@ public class IslandView extends View {
         // okładka z cieniem i cienką obwódką – nie zlewa się z tłem ani na jasnym, ani na ciemnym
         float cr = ds(14);
         rf.set(pad, top, pad + cov, top + cov);
-        shp.setColor(pal.bg);
-        shp.setShadowLayer(ds(6), 0, ds(2.5f), 0x73000000);
+        coverShadow(pal.bg);
         c.drawRoundRect(rf, cr, cr, shp);
         c.save();
         path.reset();
@@ -747,10 +760,6 @@ public class IslandView extends View {
             c.drawRect(rf, fp);
         }
         c.restore();
-        sp.setStrokeWidth(ds(1.5f));
-        sp.setColor((pal.tx & 0x00FFFFFF) | 0x3C000000);
-        rf.inset(ds(0.75f), ds(0.75f));
-        c.drawRoundRect(rf, cr, cr, sp);
 
         // prawa kolumna: tytuł, pod nim wykonawca i pogrubiony czas „zostało”, na dole mały czas „minęło”
         // i gruby pasek. Cały blok stoi na środku wysokości okładki, więc przy krótkim tytule nie ma dziury.
@@ -820,6 +829,16 @@ public class IslandView extends View {
         drawKeys(c, w, pad, cKeysTop(), cKeyH());
     }
 
+    /**
+     * Cień pod okładką rozwiniętej wyspy, dobrany do tła: na ciemnym jasna, neutralna poświata
+     * lekko przesunięta w dół (ciemny cień byłby niewidoczny), na jasnym zwykły ciemny cień – efekt 3D.
+     */
+    private void coverShadow(int bg) {
+        shp.setColor(bg);
+        if (lum(bg) < 0.18) shp.setShadowLayer(ds(5.5f), 0, ds(1.5f), 0x82E1E1E6);
+        else shp.setShadowLayer(ds(6), 0, ds(2.5f), 0xAA000000);
+    }
+
     /** Rozmyta okładka w tle: wyraźna przy okładce, w prawo przechodzi w kolor tła. */
     private void drawBlurBackdrop(Canvas c, int w, int h) {
         if (info == null || info.cover == null) return;
@@ -873,8 +892,7 @@ public class IslandView extends View {
 
         // okładka w rogu: cień w stronę tła i cienka linia na krawędziach, żeby się nie zlewała
         rf.set(0, 0, cov, cov);
-        shp.setColor(pal.bg);
-        shp.setShadowLayer(ds(6), ds(1.5f), ds(2.5f), 0x78000000);
+        coverShadow(pal.bg);
         c.drawRect(rf, shp);
         if (!drawCover(c, 0, 0, cov)) {
             fp.setColor(pal.key);
@@ -886,10 +904,6 @@ public class IslandView extends View {
             c.drawText("\u266B", cov / 2f, cov * 0.64f, tp);
             tp.setTextAlign(Paint.Align.LEFT);
         }
-        sp.setStrokeWidth(ds(1.5f));
-        sp.setColor((pal.tx & 0x00FFFFFF) | 0x3C000000);
-        c.drawLine(cov, 0, cov, cov, sp);
-        c.drawLine(0, cov, cov, cov, sp);
 
         // tytuł i wykonawca razem, wyśrodkowane obok okładki
         float pad = ds(16);

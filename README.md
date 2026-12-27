@@ -22,7 +22,7 @@ TakeTheRedPill is the modern sister of [TakeTheBluePill](https://github.com/nyor
 
 - **Collapsed island**: one smooth pill around the camera (or separate pills, if you prefer) with a progress ring that fills as the track plays, plus the cover art and equalizer (9 styles: bars, wave, dots, mirror, lines, peaks, pulse, steps, oscilloscope) in one pill and a bold remaining-time pill of the same width on the other side. With the time turned off, the cover sits on one side and the equalizer on the other. On phones without a camera cut-out, the cover sits inside the ring.
 - **Expanded island**, two sizes:
-  - **Compact** (default): a big cover with an outline and shadow, the title, artist and progress bar next to it, keys below.
+  - **Compact** (default): a big cover with a soft shadow (a light glow on dark backgrounds), the title, artist and progress bar next to it, keys below.
   - **Large**: big cover in the corner with the title and artist next to it, a big time left, a thick progress bar and keys.
   - Both can show the blurred cover in the background (can be turned off).
 - **Keys**: all five (previous, −10, play / pause, +30, next), only seeking, or only previous / next. Seek steps are adjustable.
